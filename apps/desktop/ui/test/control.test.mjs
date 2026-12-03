@@ -269,7 +269,22 @@ test("SteamVR registration conflicts show how to retry, and a failed toggle rest
   assert.equal(element("steamvr-enabled").disabled, false);
 });
 
-test("hand model fetch stays available with auto download off and only for missing assets", async () => {
+test("the hand model chip stays hidden in demo mode and in offline setup before cameras are added", async () => {
+  const page = pageHarness(), chip = page.elements.get("hand-model-chip");
+  page.status.setup.auto_download_models = false;
+  page.status.setup.hand_model = "missing";
+  page.status.demo = true;
+  page.status.cameras = [{ ...page.status.cameras[0], source: "demo" }];
+  await page.poll();
+  assert.equal(chip.hidden, true);
+
+  page.status.demo = false;
+  page.status.cameras = [];
+  await page.poll();
+  assert.equal(chip.hidden, true);
+});
+
+test("hand model fetch stays available with a camera and auto download off, only for missing assets", async () => {
   const page = pageHarness(); page.status.setup.auto_download_models = false;
   for (const value of [undefined, "ready", "downloading", "disabled"]) {
     page.status.setup.hand_model = value; await page.poll();
