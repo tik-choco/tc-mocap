@@ -25,7 +25,7 @@ export function createPreview({ document: doc, window: win, request, binaryReque
     const language = doc.documentElement?.lang ?? "ja";
     const summary = previewSummary(data, received !== null ? now() - received : 0, language, !$("demo-calibrate").hidden);
     const summaryElement = $("preview-summary");
-    summaryElement.lang = summary.empty ? language : "ja";
+    summaryElement.lang = language;
     summaryElement.textContent = summary.text;
     const errors = previewErrors[doc.documentElement?.lang] ?? previewErrors.ja;
     const message = failed ? errors[unsupported ? "unsupported" : "unavailable"] : summary.message;
@@ -259,5 +259,5 @@ export function createPreview({ document: doc, window: win, request, binaryReque
   win.addEventListener("pagehide", () => { visible = false; sync(); });
   win.addEventListener("pageshow", () => { visible = !section.hidden; sync(); });
   setSummary();
-  return { setVisible(value) { visible = Boolean(value); sync(); }, refresh() { if (active() && !controller) { clearTimer(timer); timer = setTimer(pollPreview, Math.max(0, 120 - (now() - lastPoll))); } } };
+  return { updateSummary: setSummary, setVisible(value) { visible = Boolean(value); sync(); }, refresh() { if (active() && !controller) { clearTimer(timer); timer = setTimer(pollPreview, Math.max(0, 120 - (now() - lastPoll))); } } };
 }

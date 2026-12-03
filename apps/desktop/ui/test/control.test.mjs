@@ -353,6 +353,28 @@ test("an empty preview names the demo button when it is available in each langua
   }
 });
 
+test("page and preview summary follow language switches before and after motion arrives", async () => {
+  const page = pageHarness();
+  const selector = page.elements.get("language"), summary = page.elements.get("preview-summary");
+
+  selector.value = "en";
+  await selector.emit("change");
+  assert.equal(page.document.documentElement.lang, "en");
+  assert.equal(summary.lang, "en");
+  assert.equal(summary.textContent, "No motion yet.");
+
+  await previewPoll(page);
+  assert.equal(summary.lang, "en");
+  assert.match(summary.textContent, /3D joints 25\/25/);
+  for (const [language, text] of [["zh-CN", "3D 关节"], ["ja", "3D関節"]]) {
+    selector.value = language;
+    await selector.emit("change");
+    assert.equal(page.document.documentElement.lang, language);
+    assert.equal(summary.lang, language);
+    assert.ok(summary.textContent.startsWith(text));
+  }
+});
+
 test("preview is reachable before setup and polls only while its section and document are visible", async () => {
   const page = pageHarness(); await page.poll();
   assert.equal(page.requests.some(r => r.path.endsWith("/preview")), false);
