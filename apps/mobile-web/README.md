@@ -14,7 +14,7 @@ resume record. Revoke the device on the desktop as well.
 
 ## Transport and privacy
 
-Pinned `@tik-choco/mistlib` 0.6.4 and its wasm are bundled locally. The config
+Pinned `@tik-choco/mistlib` 0.8.0-beta.6 and its wasm are bundled locally. The config
 explicitly sets `iceServers: []`, zero overlay hops and zero storage capacity;
 `get_config()` verifies the critical settings before joining the room. The app
 never calls mistlib storage or media-track APIs, and always unicasts to the invite's

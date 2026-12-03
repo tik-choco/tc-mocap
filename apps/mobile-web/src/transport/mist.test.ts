@@ -1,13 +1,14 @@
+import { Delivery, MistEvent } from '@tik-choco/mistlib';
 import { webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MistTransport, MIST_CONFIG, makeMistConfig, verifyConfig } from './mist';
 import { deriveSignaling } from '../link/crypto';
 const mocks = vi.hoisted(() => ({ init: vi.fn(), config: vi.fn(), join: vi.fn(), leave: vi.fn(), send: vi.fn(),
   json: '', event: undefined as undefined | ((type: number, from: string, data: unknown, room: string) => void) }));
-vi.mock('@tik-choco/mistlib', () => ({ default: mocks.init, Delivery: { Reliable: 0, Unreliable: 2 },
-  MistEvent: { Raw: 0, PeerConnected: 5, PeerDisconnected: 6, RoomJoined: 8, RoomJoinFailed: 9, RoomLeft: 10 },
+vi.mock('@tik-choco/mistlib', async importOriginal => ({
+  ...await importOriginal<typeof import('@tik-choco/mistlib')>(), default: mocks.init,
   init_with_config: (id: string, json: string) => { mocks.json = json; return mocks.config(id, json); },
-  get_config: () => mocks.json, join_room: mocks.join, leave_room_id_async: mocks.leave,
+  get_config: () => mocks.json, join_room: mocks.join, leave_room_async: mocks.leave,
   register_event_callback: (callback: typeof mocks.event) => { mocks.event = callback; }, send_message_in_room: mocks.send }));
 let transport: MistTransport, room: string, psk: string;
 let receive: ReturnType<typeof vi.fn>, connected: ReturnType<typeof vi.fn>, disconnected: ReturnType<typeof vi.fn>;
@@ -33,29 +34,29 @@ it('uses the private derived PSK and verifies the exact key plus empty ICE const
   expect(() => makeMistConfig('public')).toThrow();
 });
 it('filters every unpinned peer and wrong room before the link', () => {
-  mocks.event!(5, 'other', null, room); expect(connected).not.toHaveBeenCalled();
-  mocks.event!(5, 'pc', null, 'other'); expect(connected).not.toHaveBeenCalled();
-  mocks.event!(5, 'pc', null, room); expect(connected).toHaveBeenCalledOnce();
-  mocks.event!(0, 'other', new Uint8Array([1]), room); expect(receive).not.toHaveBeenCalled();
-  mocks.event!(0, 'pc', new Uint8Array(65537), room); expect(receive).not.toHaveBeenCalled();
-  mocks.event!(0, 'pc', new Uint8Array([1]), room); expect(receive).toHaveBeenCalledOnce();
+  mocks.event!(MistEvent.PeerConnected, 'other', null, room); expect(connected).not.toHaveBeenCalled();
+  mocks.event!(MistEvent.PeerConnected, 'pc', null, 'other'); expect(connected).not.toHaveBeenCalled();
+  mocks.event!(MistEvent.PeerConnected, 'pc', null, room); expect(connected).toHaveBeenCalledOnce();
+  mocks.event!(MistEvent.Raw, 'other', new Uint8Array([1]), room); expect(receive).not.toHaveBeenCalled();
+  mocks.event!(MistEvent.Raw, 'pc', new Uint8Array(65537), room); expect(receive).not.toHaveBeenCalled();
+  mocks.event!(MistEvent.Raw, 'pc', new Uint8Array([1]), room); expect(receive).toHaveBeenCalledOnce();
 });
 it('sends latest-wins observations and reliable controls exclusively to the pinned PC', async () => {
-  mocks.event!(5, 'pc', null, room);
+  mocks.event!(MistEvent.PeerConnected, 'pc', null, room);
   transport.send('unreliable', new Uint8Array([1])); transport.send('unreliable', new Uint8Array([2]));
   transport.send('reliable', new Uint8Array([3]));
-  expect(mocks.send).toHaveBeenCalledWith(room, 'pc', new Uint8Array([3]), 0);
+  expect(mocks.send).toHaveBeenCalledWith(room, 'pc', new Uint8Array([3]), Delivery.Reliable);
   await vi.advanceTimersByTimeAsync(1);
-  expect(mocks.send).toHaveBeenCalledWith(room, 'pc', new Uint8Array([2]), 2);
+  expect(mocks.send).toHaveBeenCalledWith(room, 'pc', new Uint8Array([2]), Delivery.Unreliable);
   expect(mocks.send).toHaveBeenCalledTimes(2);
   expect(transport.send('reliable', new Uint8Array(65537))).toBe(false);
   expect(transport.send('reliable', new Uint8Array())).toBe(false);
 });
 it('backs off, awaits session teardown and discards observations on disconnect', async () => {
-  mocks.event!(5, 'pc', null, room); transport.send('unreliable', new Uint8Array([1]));
+  mocks.event!(MistEvent.PeerConnected, 'pc', null, room); transport.send('unreliable', new Uint8Array([1]));
   let finish!: () => void;
   mocks.leave.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
-  mocks.event!(6, 'pc', null, room);
+  mocks.event!(MistEvent.PeerDisconnected, 'pc', null, room);
   expect(mocks.leave).toHaveBeenCalledWith(room);
   expect(transport.send('reliable', new Uint8Array([1]))).toBe(false);
   await vi.advanceTimersByTimeAsync(500);
@@ -64,21 +65,21 @@ it('backs off, awaits session teardown and discards observations on disconnect',
   expect(mocks.send).not.toHaveBeenCalled();
 });
 it('rebuilds the room and PSK only after complete teardown and ignores old-session callbacks', async () => {
-  mocks.event!(5, 'pc', null, room);
+  mocks.event!(MistEvent.PeerConnected, 'pc', null, room);
   const oldEvent = mocks.event!, nextSecret = new Uint8Array(32).fill(9), next = await deriveSignaling(nextSecret);
   let finish!: () => void;
   mocks.leave.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
   transport.rotate(next.room, nextSecret);
   expect(disconnected).toHaveBeenCalledOnce();
-  oldEvent(0, 'pc', new Uint8Array([1]), room);
+  oldEvent(MistEvent.Raw, 'pc', new Uint8Array([1]), room);
   expect(receive).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(500);
   expect(mocks.config).toHaveBeenCalledOnce();
   finish(); await vi.waitFor(() => expect(mocks.config).toHaveBeenCalledTimes(2));
   expect(mocks.join).toHaveBeenLastCalledWith(next.room);
   expect(JSON.parse(mocks.config.mock.calls[1][1]).signaling.nostr.inviteCode).toBe(next.psk);
-  oldEvent(5, 'pc', null, room); expect(connected).toHaveBeenCalledOnce();
-  mocks.event!(5, 'pc', null, next.room); expect(connected).toHaveBeenCalledTimes(2);
+  oldEvent(MistEvent.PeerConnected, 'pc', null, room); expect(connected).toHaveBeenCalledOnce();
+  mocks.event!(MistEvent.PeerConnected, 'pc', null, next.room); expect(connected).toHaveBeenCalledTimes(2);
 });
 it('cancels a pending reconnect when stopped', async () => {
   transport.reconnect(); transport.stop();
@@ -87,7 +88,7 @@ it('cancels a pending reconnect when stopped', async () => {
   expect(transport.send('reliable', new Uint8Array([1]))).toBe(false);
 });
 it('fails closed after teardown rejects and never initializes a replacement session', async () => {
-  mocks.event!(5, 'pc', null, room);
+  mocks.event!(MistEvent.PeerConnected, 'pc', null, room);
   mocks.leave.mockRejectedValueOnce(new Error('teardown failed'));
   const next = await deriveSignaling(new Uint8Array(32).fill(9));
   transport.rotate(next.room, new Uint8Array(32).fill(9));

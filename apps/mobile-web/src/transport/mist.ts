@@ -1,5 +1,5 @@
 import init, { Delivery as MistDelivery, MistEvent, get_config, init_with_config, join_room,
-  leave_room_id_async, register_event_callback, send_message_in_room } from '@tik-choco/mistlib';
+  leave_room_async, register_event_callback, send_message_in_room } from '@tik-choco/mistlib';
 import wasmUrl from '@tik-choco/mistlib/mistlib_wasm_bg.wasm?url';
 import type { Delivery } from '../link';
 import { concat, deriveSignaling } from '../link/crypto';
@@ -98,7 +98,7 @@ export class MistTransport {
     if (!this.joined) return;
     this.joined = false;
     try {
-      this.teardown = leave_room_id_async(this.room).catch(error => { this.teardownFailed = true; throw error; });
+      this.teardown = leave_room_async(this.room).catch(error => { this.teardownFailed = true; throw error; });
     } catch (error) {
       this.teardownFailed = true; this.teardown = Promise.reject(error);
     }
