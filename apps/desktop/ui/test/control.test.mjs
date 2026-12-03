@@ -10,6 +10,33 @@ import { visibleText } from "./visible-text.mjs";
 const source = (await readFile(new URL("../app.js", import.meta.url), "utf8")).replace(/^\uFEFF?import[^\n]+\n/gm, "");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
+test("camera chips display localized text for each status", async () => {
+  const page = pageHarness({ languages: ["en"] });
+  page.status.cameras = ["Active", "Calibrating", "Disconnected"].map((state, index) => ({
+    key: `0:${index + 1}`, label: `Camera ${index + 1}`, state,
+  }));
+  await page.settle();
+  await page.poll();
+  const language = page.elements.get("language");
+  const chips = page.elements.get("camera-chips");
+  for (const [code, expected] of [
+    ["en", ["OK", "Check", "Error"]],
+    ["ja", ["正常", "要確認", "エラー"]],
+    ["zh-CN", ["正常", "需检查", "错误"]],
+  ]) {
+    if (language.value !== code) {
+      language.value = code;
+      await language.emit("change");
+    }
+    const links = chips.querySelectorAll("a");
+    assert.equal(links.length, expected.length);
+    links.forEach((chip, index) => {
+      assert.ok(chip.children.some(child => !child.hidden && child.textContent === expected[index]));
+      assert.equal(chip["aria-label"], `Camera ${index + 1}: ${expected[index]}`);
+    });
+  }
+});
+
 test("stop stays visible and privacy limits are collected in the collapsed footer", () => {
   const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "";
   const cameras = html.match(/<section id="cameras"[\s\S]*?<\/section>/)?.[0] ?? "";

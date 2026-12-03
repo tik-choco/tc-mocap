@@ -16,6 +16,7 @@ const copy = {
     "hand-model-download": "取得",
     "next-action": "次にやること",
     "camera-chips": "カメラ",
+    "cameraState": { ok: "正常", warn: "要確認", bad: "エラー" },
     "preview": "3Dプレビュー",
     "preview-canvas": "3D骨格・カメラ配置のプレビュー。矢印キーで回転、プラスとマイナスで拡大縮小、Homeでリセット",
     "demoReady": "カメラやVR機器なしでデモの動きを確認できます。",
@@ -51,6 +52,7 @@ const copy = {
     "hand-model-download": "Download",
     "next-action": "Next action",
     "camera-chips": "Cameras",
+    "cameraState": { ok: "OK", warn: "Check", bad: "Error" },
     "preview": "3D preview",
     "preview-canvas": "3D skeleton and camera layout. Use arrow keys to rotate, plus and minus to zoom, and Home to reset.",
     "demoReady": "Start the demo without a camera or VR equipment.",
@@ -86,6 +88,7 @@ const copy = {
     "hand-model-download": "下载",
     "next-action": "下一步",
     "camera-chips": "摄像头",
+    "cameraState": { ok: "正常", warn: "需检查", bad: "错误" },
     "preview": "3D 预览",
     "preview-canvas": "3D 骨架和摄像头布局。方向键旋转，加号和减号缩放，Home 键重置。",
     "demoReady": "无需摄像头或 VR 设备即可体验演示。",
@@ -155,6 +158,7 @@ function startPage() {
   language.addEventListener("change", () => {
     try { window.localStorage.setItem(languageKey, language.value); } catch {}
     applyLanguage();
+    if (state.status) renderCameraChips(list(state.status.cameras));
     renderGuidance();
     preview.updateSummary();
   });
@@ -495,22 +499,28 @@ function startPage() {
       ? "周囲の安全を確保。SteamVRでHMDと両コントローラーの追跡を確認する。"
       : "周囲の安全を確保。VRChatの頭・両手首OSCを有効にする。");
   }
-  function renderStatus(status) {
-    for (const row of state.usbRows) { row.started = false; row.stopped = false; }
-    const cameras = list(status.cameras), vr = status.vr_input ?? {}, osc = status.osc ?? {}, fusion = status.fusion ?? {}, alignment = status.alignment ?? {};
+  function renderCameraChips(cameras) {
     keyed("camera-chips", cameras, camera => {
       const root = node("a", undefined, "camera-chip"), dot = node("span", "", "camera-dot"), name = node("span");
+      const statusLabel = node("span");
       root.href = "#cameras"; dot.setAttribute("aria-hidden", "true"); name.dataset.cameraName = "1";
       root.addEventListener("click", () => { $("settings").open = true; });
-      root.append(dot, name); return { root, dot, name };
+      root.append(dot, name, statusLabel); return { root, dot, name, statusLabel };
     }, (row, camera) => {
       const active = ["Active", "Contributing", "Ramping"].includes(camera.state);
       row.name.textContent = text(camera.label);
-      row.dot.className = "camera-dot " + (active ? "ok" : ["Disconnected", "Rejected", "Suspended"].includes(camera.state) ? "bad" : "warn");
+      const tone = active ? "ok" : ["Disconnected", "Rejected", "Suspended"].includes(camera.state) ? "bad" : "warn";
+      row.dot.className = "camera-dot " + tone;
+      row.statusLabel.textContent = locale.cameraState[tone];
       row.root.title = `${label(camera.state)} · ${number(camera.capture_fps, "fps")} · ${number(camera.freshness_ms, "ms")}`;
-      row.root.setAttribute("aria-label", `${text(camera.label)}: ${label(camera.state)}`);
+      row.root.setAttribute("aria-label", `${row.name.textContent}: ${row.statusLabel.textContent}`);
     });
     views.get("camera-chips").empty.hidden = true;
+  }
+  function renderStatus(status) {
+    for (const row of state.usbRows) { row.started = false; row.stopped = false; }
+    const cameras = list(status.cameras), vr = status.vr_input ?? {}, osc = status.osc ?? {}, fusion = status.fusion ?? {}, alignment = status.alignment ?? {};
+    renderCameraChips(cameras);
     $("hand-model-chip").hidden = status.demo === true
       || (status.setup?.auto_download_models === false && cameras.length === 0)
       || !["missing", "download_failed"].includes(status.setup?.hand_model);
