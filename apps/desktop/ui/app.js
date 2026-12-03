@@ -23,7 +23,7 @@ function startPage() {
     return result;
   };
   const disable = (control, unavailable) => { control.disabled = Boolean(control.dataset.busy) || unavailable; };
-  let messageText = "", steamVrPending = false;
+  let messageText = "", demoPreviewMessage = "カメラやVR機器なしでデモの動きを確認できます。", steamVrPending = false;
   const button = (caption, callback, danger = false) => {
     const result = node("button", caption, danger ? "danger" : ""); result.type = "button";
     result.addEventListener("click", () => action(result, callback)); return result;
@@ -141,7 +141,10 @@ function startPage() {
       : status.vmc?.sending || status.osc?.sending || status.steamvr?.sending ? "追跡中です。" : "出力を確認してください。";
     action.caption = action.step === "cameras" ? "カメラ" : action.step === "vr-calibration" ? "校正" : action.step === "preview" ? "表示" : "出力";
     if (messageText) action.message = messageText;
-    set("next-message", action.message); set("next-action-link", action.caption); $("next-action-link").href = "#" + action.step;
+    const demo = state.status?.demo === true;
+    $("demo-calibrate").hidden = !demo;
+    $("next-action-link").hidden = demo;
+    set("next-message", demo ? demoPreviewMessage : action.message); set("next-action-link", action.caption); $("next-action-link").href = "#" + action.step;
     const details = stepDetails(status, state.pairing);
     set("step-reason", state.currentStep === "preview" ? (bodyCalibrated(status) ? "身体基準で追跡中。" : "VRなしでも2Dを確認できます。") : state.currentStep === "vr-calibration" && state.bodyMode ? bodyCalibrationInstruction(status?.body_calibration) : details[state.currentStep].reason);
     for (const [step, detail] of Object.entries(details)) {
@@ -356,7 +359,6 @@ function startPage() {
       : "周囲の安全を確保。VRChatの頭・両手首OSCを有効にする。");
   }
   function renderStatus(status) {
-    $("demo-banner").hidden = status.demo !== true;
     for (const row of state.usbRows) { row.started = false; row.stopped = false; }
     const cameras = list(status.cameras), vr = status.vr_input ?? {}, osc = status.osc ?? {}, fusion = status.fusion ?? {}, alignment = status.alignment ?? {};
     keyed("camera-chips", cameras, camera => {
@@ -660,8 +662,17 @@ function startPage() {
   });
   bind("usb-refresh", loadUsb);
   bind("demo-calibrate", async () => {
-    await request("/api/admin/demo/calibrate", "POST"); preview.refresh();
-    return "デモの真値で校正しました。3Dプレビューで確認できます。";
+    demoPreviewMessage = "デモのプレビューを準備しています…";
+    renderGuidance();
+    try {
+      await request("/api/admin/demo/calibrate", "POST");
+    } catch (error) {
+      demoPreviewMessage = "プレビューを開始できませんでした。もう一度お試しください。";
+      throw error;
+    }
+    preview.refresh();
+    demoPreviewMessage = "3Dプレビューでデモの動きを確認できます。";
+    return demoPreviewMessage;
   });
   bind("usb-download-retry", async () => {
     const result = await request("/api/admin/setup/download", "POST");

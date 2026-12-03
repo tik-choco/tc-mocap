@@ -120,7 +120,6 @@ img { max-width: 100%; height: auto; } [hidden] { display: none !important; }
   --preview-camera: #6269ae; --preview-vr: #9339a5;
   --preview-x: #ce4454; --preview-y: #33824d; --preview-z: #397ad1;
 }
-#demo-banner p { margin: .3rem 0; }
 #preview-summary { font-weight: 700; font-variant-numeric: tabular-nums; }
 #preview-canvas { display: block; width: 100%; height: clamp(280px, 46vw, 480px); border: 1px solid var(--preview-grid); border-radius: 8px; touch-action: none; background: var(--preview-background); }
 #avatar-view { position: relative; width: 100%; height: clamp(280px, 46vw, 480px); border: 1px solid var(--preview-grid); border-radius: 8px; overflow: hidden; background: var(--preview-background); }

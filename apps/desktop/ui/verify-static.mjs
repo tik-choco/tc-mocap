@@ -47,7 +47,7 @@ export async function verifyStatic(root = new URL("./", import.meta.url)) {
         if (!source.includes("① カメラを追加") || !source.includes("② 校正方法を選ぶ") || !source.includes("③ 追跡")) failures.push("missing three-step default flow");
         for (const id of ["choose-vr", "choose-body", "body-height", "body-start", "body-finish", "body-accept", "body-cancel", "body-calibration-errors"]) if (!source.includes(`id="${id}"`)) failures.push("missing body calibration control");
         if (!source.includes('<details id="optional-board">') || !source.includes("精度を上げる（任意）: ボードを使う")) failures.push("board upgrade must be optional and collapsed");
-        for (const id of ["nav-preview", "preview", "preview-canvas", "preview-summary", "preview-state", "preview-views", "demo-banner", "demo-calibrate"])
+        for (const id of ["nav-preview", "preview", "preview-canvas", "preview-summary", "preview-state", "preview-views", "demo-calibrate"])
           if (!source.includes(`id="${id}"`)) failures.push("missing preview or demo control");
         if (!/id="preview-canvas"[^>]*tabindex="0"[^>]*aria-label=/.test(source)) failures.push("preview canvas must be keyboard accessible");
         for (const id of ["avatar-file", "avatar-delete", "avatar-info", "avatar-status", "avatar-skeleton", "avatar-vrm", "avatar-view", "avatar-overlay", "avatar-mirror"])

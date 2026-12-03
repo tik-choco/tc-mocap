@@ -13,7 +13,7 @@
   <a class="skip-link" href="#preview">プレビューへ</a>
   <header class="status-bar"><h1>tc-mocap</h1></header>
   <main>
-    <aside id="next-action" role="status" aria-label="次にやること"><p id="next-message">接続を確認しています。</p><a id="next-action-link" class="primary" href="#cameras">確認</a></aside>
+    <aside id="next-action" aria-label="次にやること"><p id="next-message" role="status">接続を確認しています。</p><a id="next-action-link" class="primary" href="#cameras">確認</a><button id="demo-calibrate" class="primary" type="button" hidden>動きのプレビューを開始</button></aside>
     <div id="camera-chips" class="camera-chips" role="group" aria-label="カメラ"></div>
     <div id="hand-model-chip" class="model-chip" hidden><span>指モデル未取得</span><button id="hand-model-download" type="button">取得</button></div>
     <section id="preview" aria-label="3Dプレビュー">
@@ -74,7 +74,6 @@
     <strong id="output-state" class="chip neutral">出力: —</strong>
     <span class="stop-reminder">スマホ撮影は端末で停止</span>
     <p id="action-message" role="status" aria-live="polite"></p>
-    <aside id="demo-banner" class="notice" hidden><strong>デモ（合成データ）</strong><button id="demo-calibrate" type="button">真値で校正</button></aside>
     <h2 id="step-heading" tabindex="-1">① カメラを追加</h2>
     <p id="step-reason" class="step-reason"></p>
     <section id="welcome" aria-label="はじめに" hidden>

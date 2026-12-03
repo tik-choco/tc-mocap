@@ -48,7 +48,7 @@ class Element {
   querySelector() { return this.submit; }
 }
 
-export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, previewError = null } = {}) {
+export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, failOncePath = null, previewError = null } = {}) {
   const elements = new Map([...html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g)].map(m => {
     const element = new Element(m[1], m[2]); element.hidden = /\shidden(?:\s|>)/.test(m[0]);
     return [m[2], element];
@@ -82,7 +82,10 @@ export function pageHarness({ holdStatus = false, statusError = null, holdQr = f
     fetch: async (path, options) => {
       requests.push({ path, options });
       if (path === holdPath) await new Promise(resolve => { resolveHeld = resolve; });
-      if (path === failPath) return Response.json({ error: "gate_failed", message: "<b>品質ゲートに不合格</b>" }, { status: 422 });
+      if (path === failPath || path === failOncePath) {
+        if (path === failOncePath) failOncePath = null;
+        return Response.json({ error: "gate_failed", message: "<b>品質ゲートに不合格</b>" }, { status: 422 });
+      }
       let value;
       if (path === "/api/admin/status") {
         if (holdStatus) return new Promise((_, reject) => options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true }));
@@ -388,13 +391,31 @@ test("hiding the page aborts pending preview requests and late replies cannot re
   assert.equal([...page.timers.values()].some(t => t.callback.name === "pollPreview"), false);
 });
 
-test("demo status shows the synthetic/no-OSC banner and calibration uses the guarded POST", async () => {
-  const page = pageHarness(); await page.poll(); assert.equal(page.elements.get("demo-banner").hidden, true);
-  page.status.demo = true; await page.poll(); assert.equal(page.elements.get("demo-banner").hidden, false);
-  await page.elements.get("demo-calibrate").emit("click");
+test("demo motion starts from the initial screen using the guarded calibration POST", async () => {
+  const page = pageHarness(), start = page.elements.get("demo-calibrate"), setup = page.elements.get("next-action-link");
+  await page.poll(); assert.equal(start.hidden, true); assert.equal(setup.hidden, false);
+  assert.match(page.elements.get("next-message").textContent, /スマホの番号を確認/);
+  page.status.demo = true; await page.poll();
+  assert.equal(start.hidden, false); assert.equal(setup.hidden, true);
+  assert.match(html, /<aside id="next-action"[^\n]*<button id="demo-calibrate"[^>]*type="button"[^>]*>動きのプレビューを開始/);
+  await start.emit("click");
   const request = page.requests.find(r => r.path === "/api/admin/demo/calibrate");
   assert.equal(request.options.method, "POST"); assert.equal(request.options.headers["X-Mocap-Admin"], "1"); assert.equal(request.options.body, undefined);
-  assert.match(page.elements.get("action-message").textContent, /デモの真値で校正/);
+  assert.match(page.elements.get("next-message").textContent, /3Dプレビューでデモの動き/);
+  assert.equal(page.elements.get("settings").open, undefined);
+});
+
+test("a failed motion preview can be retried from the demo banner", async () => {
+  const path = "/api/admin/demo/calibrate";
+  const page = pageHarness({ failOncePath: path }), start = page.elements.get("demo-calibrate");
+  page.status.demo = true; await page.poll();
+  await start.emit("click");
+  assert.match(page.elements.get("next-message").textContent, /もう一度お試しください/);
+  await page.poll();
+  assert.equal(start.hidden, false); assert.equal(start.disabled, false);
+  await start.emit("click");
+  assert.equal(page.requests.filter(request => request.path === path).length, 2);
+  assert.match(page.elements.get("next-message").textContent, /3Dプレビューでデモの動き/);
 });
 
 test("setup steps stay collapsed beside the preview and board setup remains optional", async () => {
