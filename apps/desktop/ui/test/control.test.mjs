@@ -48,7 +48,7 @@ class Element {
   querySelector() { return this.submit; }
 }
 
-export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, failOncePath = null, previewError = null } = {}) {
+export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, failOncePath = null, previewError = null, languages = ["ja"], storage = new Map() } = {}) {
   const elements = new Map([...html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g)].map(m => {
     const element = new Element(m[1], m[2]); element.hidden = /\shidden(?:\s|>)/.test(m[0]);
     return [m[2], element];
@@ -71,10 +71,11 @@ export function pageHarness({ holdStatus = false, statusError = null, holdQr = f
     devices: [{ device_id: "18446744073709551615", label: "phone-a", connected: true }] };
   const usb = [{ index: 1, label: "USB camera", modes: [{ width: 640, height: 480, fps: 30, format: "NV12" }, { width: 1280, height: 720, fps: 60, format: "NV12" }] }];
   const window = new Element(); window.location = { hash: "" };
+  window.localStorage = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
   window.confirm = () => true;
   window.requestAnimationFrame = callback => { const id = ++timerId; frames.set(id, callback); return id; };
   window.cancelAnimationFrame = id => frames.delete(id);
-  const context = { ...helpers, createPreview, document, window,
+  const context = { ...helpers, createPreview, document, window, navigator: { languages },
     URL: { createObjectURL: blob => { blobs.push(blob); return `blob:asset-${blobs.length}`; }, revokeObjectURL: url => revoked.push(url) },
     Headers, AbortSignal, AbortController, TextEncoder, Date: TestDate, performance: { now: () => clockOffset },
     FormData: class { constructor(form) { return new Map(Object.entries(formValues.get(form.id) ?? {})); } },
@@ -403,6 +404,26 @@ test("demo motion starts from the initial screen using the guarded calibration P
   assert.equal(request.options.method, "POST"); assert.equal(request.options.headers["X-Mocap-Admin"], "1"); assert.equal(request.options.body, undefined);
   assert.match(page.elements.get("next-message").textContent, /3Dプレビューでデモの動き/);
   assert.equal(page.elements.get("settings").open, undefined);
+});
+
+test("setup starts in a supported browser language and remembers an explicit selection", async () => {
+  for (const [languages, expected] of [
+    [["en-US"], "en"], [["zh-CN"], "zh-CN"], [["zh-Hans"], "zh-CN"],
+    [["fr"], "en"], [["fr", "ja-JP", "zh-CN"], "ja"],
+  ]) {
+    const page = pageHarness({ languages });
+    assert.equal(page.document.documentElement.lang, expected);
+    assert.equal(page.elements.get("language").value, expected);
+  }
+  const storage = new Map();
+  const first = pageHarness({ languages: ["en-US"], storage });
+  const selector = first.elements.get("language");
+  assert.equal(first.elements.get("demo-calibrate").textContent, "Start motion preview");
+  selector.value = "ja";
+  await selector.emit("change");
+  const reopened = pageHarness({ languages: ["zh-CN"], storage });
+  assert.equal(reopened.document.documentElement.lang, "ja");
+  assert.equal(reopened.elements.get("language").value, "ja");
 });
 
 test("changing language updates the demo controls and current status without restarting", async () => {
