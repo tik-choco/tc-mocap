@@ -48,7 +48,7 @@ class Element {
   querySelector() { return this.submit; }
 }
 
-export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, failOncePath = null, previewError = null, languages = ["ja"], storage = new Map() } = {}) {
+export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, failOncePath = null, previewError = null, previewResponse = previewFixture(), languages = ["ja"], storage = new Map() } = {}) {
   const elements = new Map([...html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g)].map(m => {
     const element = new Element(m[1], m[2]); element.hidden = /\shidden(?:\s|>)/.test(m[0]);
     return [m[2], element];
@@ -95,7 +95,7 @@ export function pageHarness({ holdStatus = false, statusError = null, holdQr = f
       } else if (path === "/api/admin/state") value = pairing;
       else if (path === "/api/admin/preview") {
         if (previewError) return Response.json({ message: "not available" }, { status: previewError });
-        value = previewFixture();
+        value = previewResponse;
       }
       else if (path === "/api/admin/usb/devices") value = usb;
       else if (path === "/api/admin/setup/download") {
@@ -336,6 +336,23 @@ async function previewPoll(page) {
   page.timers.delete(queued[0]); await queued[1].callback();
 }
 
+test("an empty preview names the demo button when it is available in each language", async () => {
+  for (const [language, empty, demo] of [
+    ["ja", "動きはまだありません。", "「動きのプレビューを開始」を押すと、骨格の動きを確認できます。"],
+    ["en", "No motion yet.", "Select “Start motion preview” to see the skeleton move."],
+    ["zh-CN", "暂无动作。", "点击“启动动作预览”查看骨架动作。"],
+  ]) {
+    const page = pageHarness({ languages: [language], previewResponse: { world: "none", age_ms: 0 } });
+    const summary = page.elements.get("preview-summary");
+    assert.equal(summary.textContent, empty);
+    page.status.demo = true;
+    await page.poll();
+    await previewPoll(page);
+    assert.equal(summary.textContent, `${empty} ${demo}`);
+    assert.equal(summary.lang, language);
+  }
+});
+
 test("preview is reachable before setup and polls only while its section and document are visible", async () => {
   const page = pageHarness(); await page.poll();
   assert.equal(page.requests.some(r => r.path.endsWith("/preview")), false);
@@ -343,6 +360,7 @@ test("preview is reachable before setup and polls only while its section and doc
   assert.equal(page.elements.get("preview").hidden, false); assert.equal(page.elements.get("cameras").hidden, true);
   assert.equal(page.elements.get("step-heading").textContent, "3Dプレビュー");
   assert.equal(page.elements.get("nav-preview")["aria-current"], "step");
+  assert.equal(page.elements.get("preview-summary").textContent, "動きはまだありません。");
   await previewPoll(page); page.draw(50);
   assert.match(page.elements.get("preview-summary").textContent, /25\/25.*2台.*VR入力 なし.*床ボード基準/);
   assert.equal(page.elements.get("preview-views").children.length, 2);
