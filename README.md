@@ -18,8 +18,8 @@ cargo fetch --locked
 cargo run --offline --locked -p mocap-desktop -- --demo --no-open --no-download
 ```
 
-Open the local URL printed after `Admin:` in your browser. Choose **English** in the language selector, then select
-**Start motion preview** to see the synthetic skeleton move.
+Open the local URL printed after `Admin:` in your browser and select **Start motion preview** to see
+the synthetic skeleton move.
 No camera, headset, or external receiver is needed.
 
 ## Overview

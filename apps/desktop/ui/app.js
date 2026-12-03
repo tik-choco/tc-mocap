@@ -131,9 +131,16 @@ function startPage() {
     return result;
   };
   const disable = (control, unavailable) => { control.disabled = Boolean(control.dataset.busy) || unavailable; };
-  let locale = copy.ja, actionFailed = false, demoPhase = "demoReady", steamVrPending = false;
+  let locale, actionFailed = false, demoPhase = "demoReady", steamVrPending = false;
   const language = $("language");
-  language.addEventListener("change", () => {
+  const languageKey = "mocap.setup.language";
+  let savedLanguage;
+  try { savedLanguage = window.localStorage.getItem(languageKey); } catch {}
+  const browserLanguages = (navigator.languages ?? [navigator.language])
+    .map(tag => tag?.toLowerCase().split("-")[0])
+    .map(code => code === "zh" ? "zh-CN" : code);
+  language.value = [savedLanguage, ...browserLanguages].find(code => Object.hasOwn(copy, code)) ?? "en";
+  function applyLanguage() {
     locale = copy[language.value];
     document.documentElement.lang = language.value;
     document.title = locale.title;
@@ -143,6 +150,11 @@ function startPage() {
       $(id).setAttribute("aria-label", locale[id]);
     for (const id of ["settings-label", "privacy-label"]) $(id).setAttribute("lang", language.value);
     $("output-controls").setAttribute("aria-label", locale.trackingCaption);
+  }
+  applyLanguage();
+  language.addEventListener("change", () => {
+    try { window.localStorage.setItem(languageKey, language.value); } catch {}
+    applyLanguage();
     renderGuidance();
   });
   const button = (caption, callback, danger = false) => {
