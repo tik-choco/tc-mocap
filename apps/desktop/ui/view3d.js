@@ -104,6 +104,9 @@ const previewMessages = {
     waiting: "3D関節を待っています。カメラに全身が見えるか、下の2D表示を確認してください。",
     running: "取得した姿勢を表示しています。",
     stale: "更新が止まっています。",
+    worlds: { vr: "VR空間", board_floor: "床ボード基準", body_floor: "人体基準（実験的）", provisional: "仮の空間", none: "未校正" },
+    stats: (count, cameras, vr, world, age, provisional) =>
+      `3D関節 ${count}/25 · カメラ ${cameras}台 · VR入力 ${vr ? "あり" : "なし"} · ${world} · データ経過 ${age}${provisional ? " · 仮表示（2Dから推定・奥行きは目安）" : ""}`,
   },
   en: {
     empty: "No motion yet.",
@@ -113,6 +116,9 @@ const previewMessages = {
     waiting: "Waiting for 3D joints. Check the 2D views below for full-body coverage.",
     running: "Showing the tracked pose.",
     stale: "Preview updates have stopped. ",
+    worlds: { vr: "VR space", board_floor: "Floor board reference", body_floor: "Body reference (experimental)", provisional: "Provisional space", none: "Uncalibrated" },
+    stats: (count, cameras, vr, world, age, provisional) =>
+      `3D joints ${count}/25 · Cameras ${cameras} · VR input ${vr ? "available" : "unavailable"} · ${world} · Data age ${age}${provisional ? " · Provisional view (estimated from 2D, approximate depth)" : ""}`,
   },
   "zh-CN": {
     empty: "暂无动作。",
@@ -122,6 +128,9 @@ const previewMessages = {
     waiting: "正在等待 3D 关节数据。请在下方的 2D 视图中确认全身可见。",
     running: "正在显示追踪到的姿态。",
     stale: "预览已停止更新。",
+    worlds: { vr: "VR 空间", board_floor: "地面标定板基准", body_floor: "人体基准（实验性）", provisional: "临时空间", none: "未校准" },
+    stats: (count, cameras, vr, world, age, provisional) =>
+      `3D 关节 ${count}/25 · 摄像头 ${cameras} 台 · VR 输入${vr ? "可用" : "不可用"} · ${world} · 数据时效 ${age}${provisional ? " · 临时预览（根据 2D 推算，深度仅供参考）" : ""}`,
   },
 };
 
@@ -131,14 +140,14 @@ export function previewSummary(data, elapsed = 0, language = "ja", demoAvailable
   const vr = Object.values(data.vr).some(Boolean);
   const ageMs = data.age_ms === null ? null : data.age_ms + Math.max(0, finite(elapsed) ? elapsed : 0);
   const stale = ageMs !== null && ageMs > 1000;
-  const world = data.world === "vr" ? "VR空間" : data.world === "board_floor" ? "床ボード基準" : data.world === "body_floor" ? "人体基準（実験的）" : data.world === "provisional" ? "仮の空間" : "未校正";
   const messages = previewMessages[language] ?? previewMessages.ja;
+  const world = messages.worlds[data.world] ?? messages.worlds.none;
   const empty = !count && !cameras && !vr && data.world === "none" && !data.provisional;
   const message = !cameras ? (empty && demoAvailable ? "" : messages.noCamera)
     : data.world === "none" ? messages.uncalibrated
       : !count ? messages.waiting : messages.running;
   return { count, cameras, vr, world, stale, empty, message: stale ? messages.stale + message : message,
-    text: empty ? messages.empty + (demoAvailable ? ` ${messages.emptyDemo}` : "") : `3D関節 ${count}/25 · カメラ ${cameras}台 · VR入力 ${vr ? "あり" : "なし"} · ${world} · データ経過 ${ageLabel(ageMs)}${data.provisional ? " · 仮表示（2Dから推定・奥行きは目安）" : ""}` };
+    text: empty ? messages.empty + (demoAvailable ? ` ${messages.emptyDemo}` : "") : messages.stats(count, cameras, vr, world, ageLabel(ageMs), data.provisional) };
 }
 
 /** Orbit eye starts in front of the subject (-Z), with Y up. */

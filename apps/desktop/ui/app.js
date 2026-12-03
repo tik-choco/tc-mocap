@@ -156,6 +156,7 @@ function startPage() {
     try { window.localStorage.setItem(languageKey, language.value); } catch {}
     applyLanguage();
     renderGuidance();
+    preview.updateSummary();
   });
   const button = (caption, callback, danger = false) => {
     const result = node("button", caption, danger ? "danger" : ""); result.type = "button";
