@@ -1,12 +1,18 @@
 import { BONES, HAND_BONES, headAxes, normalizePreview, previewSummary, ageLabel, scoreStyle, defaultOrbit, orbitBy, zoomBy, panBy, frameJoints, project, projectSegment, rotate, frustum, hipCentre } from "./view3d.js";
 import { createAvatarPanel } from "./avatar.js";
 
+const previewErrors = {
+  ja: { unsupported: "このバージョンはプレビューに未対応です。アプリを更新してください。", unavailable: "プレビューの取得に失敗しました。接続を確認してください。" },
+  en: { unsupported: "Update the app to use the preview.", unavailable: "Could not load the preview. Check the connection." },
+  "zh-CN": { unsupported: "请更新应用以使用预览。", unavailable: "无法加载预览，请检查连接。" },
+};
+
 /** Canvas-only preview. Requests use the page's guarded admin helper. */
 export function createPreview({ document: doc, window: win, request, binaryRequest, setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout, now = () => performance.now() }) {
   const $ = id => doc.getElementById(id), canvas = $("preview-canvas"), section = $("preview");
   let data = normalizePreview(null), orbit = defaultOrbit(), visible = false, running = false;
   let timer = null, animation = null, controller = null, received = null, lastPoll = -Infinity, lastDraw = -Infinity;
-  let generation = 0, framed = false, previousWorld = "none", errorMessage = "", unsupported = false;
+  let generation = 0, framed = false, previousWorld = "none", failed = false, unsupported = false;
   const rows = new Map(), pointers = new Map();
   let viewMode = "skeleton", lastAvatarDraw = null;
   const avatar = createAvatarPanel({ document:doc, window:win, request, binaryRequest, modeChanged:mode => { viewMode = mode; lastAvatarDraw = null; } });
@@ -16,10 +22,12 @@ export function createPreview({ document: doc, window: win, request, binaryReque
     framed = data.joints.some(j => j.visible && j.position);
   };
   function setSummary() {
-    const summary = previewSummary(data, received !== null ? now() - received : 0);
+    const summary = previewSummary(data, received !== null ? now() - received : 0, doc.documentElement?.lang);
     $("preview-summary").textContent = summary.text;
-    $("preview-state").textContent = errorMessage || summary.message;
-    $("preview-state").className = errorMessage || summary.stale ? "notice warn" : "notice";
+    const errors = previewErrors[doc.documentElement?.lang] ?? previewErrors.ja;
+    const message = failed ? errors[unsupported ? "unsupported" : "unavailable"] : summary.message;
+    if ($("preview-state").textContent !== message) $("preview-state").textContent = message;
+    $("preview-state").className = failed || summary.stale ? "notice warn" : "notice";
     $("preview-add-camera").hidden = summary.cameras > 0;
     $("preview-calibration-link").hidden = summary.cameras === 0 || !["none", "provisional"].includes(data.world);
     $("preview-truth-control").hidden = !data.truth;
@@ -31,14 +39,14 @@ export function createPreview({ document: doc, window: win, request, binaryReque
       const value = await request("/api/admin/preview", "GET", undefined, own.signal);
       if (own.signal.aborted || version !== generation || !active()) return;
       if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("プレビューの応答を待っています。");
-      data = normalizePreview(value); received = now(); errorMessage = "";
+      data = normalizePreview(value); received = now(); failed = false;
       if (data.world !== previousWorld) { framed = false; previousWorld = data.world; }
       if (["vr", "provisional"].includes(data.world) && !framed && data.joints.some(j => j.visible && j.position)) reset();
       updateViews(); setSummary();
     } catch (error) {
       if (own.signal.aborted || version !== generation || !active()) return;
       unsupported = error.status === 404;
-      errorMessage = unsupported ? "このバージョンはプレビューに未対応です。アプリを更新してください。" : "プレビューの取得に失敗しました。接続を確認してください。";
+      failed = true;
       setSummary();
     } finally {
       if (controller === own) controller = null;
