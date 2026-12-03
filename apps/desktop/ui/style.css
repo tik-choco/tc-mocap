@@ -7,7 +7,7 @@ section > :first-child { margin-top: 0; }
 li { margin: .45rem 0; }
 details { border-top: 1px solid #bdcfd2; margin-top: 1rem; }
 .step-reason { margin-top: -.5rem; color: #48646a; }
-#next-action { background: #e5f3f1; border: 1px solid #438980; border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+#next-action { background: #e5f3f1; border: 1px solid #438980; border-radius: 12px; padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 #next-action p { margin: 0; }
 .camera-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
 .camera-chips > p { display: none; }
@@ -94,7 +94,8 @@ img { max-width: 100%; height: auto; } [hidden] { display: none !important; }
 .cols-15 { grid-template-columns: repeat(15, 1fr); } .cols-16 { grid-template-columns: repeat(16, 1fr); }
 @media (max-width: 900px) { nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .status-bar { align-items: flex-start; } .output-controls { margin-top: .25rem; } }
 @media (max-width: 600px) { header, nav, main, footer { padding: .75rem; } section { padding: 1rem; } .status-bar { flex-wrap: wrap; gap: .25rem; } nav a { flex-wrap: wrap; } .output-controls { margin: .25rem 0; } h1 { font-size: 1.2rem; } }
-@media (max-width: 600px) { #next-action { flex-direction: column; align-items: stretch; } #next-action-link { text-align: center; } .form-grid { grid-template-columns: 1fr; } .output-controls { width: 100%; justify-content: space-between; } .tracker-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { #next-action { flex-direction: column; align-items: stretch; } #next-action-link { text-align: center; } }
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .output-controls { width: 100%; justify-content: space-between; } .tracker-grid { grid-template-columns: 1fr; } }
 @media (prefers-color-scheme: dark) {
   :root { color: #e1eaed; background: #142125; }
   .status-bar { background: #142125; border-color: #4b656b; }
