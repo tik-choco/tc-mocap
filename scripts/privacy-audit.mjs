@@ -64,10 +64,10 @@ const problems = [];
 // The pinned vendor wasm contains unused default STUN and legacy signaling strings.
 // Exception is ONLY this exact package binary, never application code or other assets.
 // Runtime tests and the source check below require iceServers: [] + get_config verification.
-const MIST_WASM_SHA256 = '47165644ee54ee4023b1cd90d15786e26ba770846e92a62d134029431da8b8f7';
+const MIST_WASM_SHA256 = 'f78bee8a8034b45ddce222847291faf7973952dc1135b905e30a73d5df6b588a';
 const MIST_DEFAULT_STUN = ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:stun.miwifi.com:3478'];
 const MIST_INERT_URLS = ['https://docs.rs/getrandom#nodejs-es-module-support', 'wss://rtc.tik-choco.com/signaling',
-  'ws://wss://http://']; // Adjacent protocol-prefix matcher strings, not an endpoint.
+  'ws://wss://']; // Adjacent protocol-prefix matcher strings.
 const VISION_WASM_INERT_URLS = ['http://go/lsc_proto3_utf8', 'http://goto/weakfields',
   'https://github.com/opencv/opencv/issues/16739', 'https://www.tensorflow.org/lite/guide/ops_custom',
   'https://www.tensorflow.org/lite/guide/ops_select'];
