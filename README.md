@@ -1,5 +1,22 @@
 # tc-mocap
 
+[日本語 README](README.ja.md) · [简体中文 README](README.zh.md)
+
+## Try the camera-free demo
+
+Run this command from the repository root with Rust installed and Cargo dependencies cached.
+
+```sh
+cargo run --offline --locked -p mocap-desktop -- --demo --no-open --no-download
+```
+
+Open the URL printed after `Admin:` in your browser. Under **設定** (Settings), click
+**真値で校正** (calibrate with demo ground truth), then select **3Dプレビュー** (3D preview)
+to see the synthetic skeleton move.
+No camera, headset, or external receiver is needed.
+
+## Overview
+
 Camera full-body tracking for VR, initially targeting Quest 3 + VRChat on Windows 11 x64.
 USB cameras and phone browsers estimate body keypoints; the PC combines them into hip and foot
 trackers and sends them to VRChat over OSC.
@@ -8,8 +25,6 @@ trackers and sends them to VRChat over OSC.
 > Automated tests use synthetic data and local or mocked peers. Real cameras, phones, public
 > Nostr relays, LAN WebRTC, GPU performance with VRChat, Quest and VRChat compatibility need
 > testing. Synthetic results are not accuracy or latency claims.
-
-[日本語 README](README.ja.md) · [简体中文 README](README.zh.md)
 
 ## Output
 
