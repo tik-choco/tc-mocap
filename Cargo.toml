@@ -94,7 +94,7 @@ approx = "0.5"
 ring = "0.17"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 windows-core = "0.62"
-# mistlib v0.6.4 (native WebRTC/Nostr). Pinned commit; the PWA pins the same release on npm.
+# mistlib v0.6.4 (native WebRTC/Nostr), pinned independently of the PWA's npm dependency.
 mistlib-native = { git = "https://github.com/tik-choco-lab/mistlib", rev = "0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8" }
 
 [profile.release]
