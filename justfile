@@ -1,5 +1,11 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
+# Keep existing PATH entries first and include Cargo's usual install directory.
+user_home := if os() == "windows" { env_var_or_default("USERPROFILE", "") } else { env_var_or_default("HOME", "") }
+cargo_home := env_var_or_default("CARGO_HOME", if user_home == "" { "" } else { user_home / ".cargo" })
+path_separator := if os() == "windows" { ";" } else { ":" }
+export PATH := env_var("PATH") + if cargo_home == "" { "" } else { path_separator + (cargo_home / "bin") }
+
 # List recipes
 default:
     just --list
@@ -24,19 +30,24 @@ run-release *args: release
 format:
     cargo fmt --all
 
+# Install PWA dependencies from the lockfile when they are missing or stale
+[private]
+web-deps:
+    node scripts/ensure-web-deps.mjs
+
 # Lint (clippy, warnings are errors) and PWA typecheck
-lint:
+lint: web-deps
     cargo clippy --workspace --all-targets -- -D warnings
     npm --prefix apps/mobile-web run typecheck
 
 # Unit tests (Rust + PWA)
-unit:
+unit: web-deps
     cargo test --workspace
     npm --prefix apps/mobile-web test
     node --test apps/desktop/ui/test
 
 # Protocol golden tests (Rust encoder and TypeScript decoder)
-protocol-golden:
+protocol-golden: web-deps
     cargo test -p mocap-protocol golden
     npm --prefix apps/mobile-web test -- golden
 
@@ -47,7 +58,7 @@ synthetic-replay:
     cargo run -p mocap-eval --release -- suite > target/eval-suite.json
 
 # Static privacy checks (no external URLs, no audio capture, no public STUN)
-privacy-audit:
+privacy-audit: web-deps
     npm --prefix apps/mobile-web run build
     node scripts/privacy-audit.mjs
 
@@ -56,6 +67,6 @@ benchmark:
     cargo test -p mocap-body-fusion --release -- --ignored --nocapture
 
 # Build the PWA and the desktop app for offline distribution
-package-offline:
+package-offline: web-deps
     npm --prefix apps/mobile-web run build
     just release
