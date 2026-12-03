@@ -4,13 +4,21 @@
 
 ## Try the camera-free demo
 
-Run this command from the repository root with Rust installed and Cargo dependencies cached.
+Install the Rust toolchain specified in `rust-toolchain.toml` and run the commands below from the repository root.
+
+**Fresh checkout or missing dependencies:** With internet access, run this once to cache the locked Cargo dependencies.
+
+```sh
+cargo fetch --locked
+```
+
+**Dependencies already cached:** Skip the fetch. Once the cache is ready, launch the demo offline:
 
 ```sh
 cargo run --offline --locked -p mocap-desktop -- --demo --no-open --no-download
 ```
 
-Open the URL printed after `Admin:` in your browser. Choose **English** in the language selector, then select
+Open the local URL printed after `Admin:` in your browser. Choose **English** in the language selector, then select
 **Start motion preview** to see the synthetic skeleton move.
 No camera, headset, or external receiver is needed.
 
