@@ -1,0 +1,45 @@
+{
+  "model_id": "person-detector.yolox-tiny-humanart",
+  "revision": "6f3252f9",
+  "provider": "mmdet/mmpose mmdeploy ONNX export",
+  "weights": "person-detector.onnx",
+  "sha256": "ceb11c07298f95c50d7c5abeb906d03340c85f23aa79e3e66966e7fb6c307250",
+  "input": {
+    "name": "input",
+    "shape": [
+      1,
+      3,
+      416,
+      416
+    ],
+    "color_order": "BGR",
+    "mean": [
+      0,
+      0,
+      0
+    ],
+    "std": [
+      1,
+      1,
+      1
+    ],
+    "resize_mode": "letterbox",
+    "pad_anchor": "top_left",
+    "pad_value": [
+      114,
+      114,
+      114
+    ],
+    "pad_to_square": true,
+    "size_divisor": 32
+  },
+  "output": {
+    "kind": "detector_dets_labels"
+  },
+  "keypoint_count": 0,
+  "joint_mapping": [],
+  "weights_license": "Apache-2.0 (code and weights per upstream repositories)",
+  "training_data_terms": "unverified; HumanArt training-data terms may include non-commercial/research restrictions",
+  "redistribution": "unverified",
+  "required_runtime": "ONNX Runtime =1.24.2"
+}

@@ -1,0 +1,9 @@
+{
+  "protocol_version": 1,
+  "camera_descriptor": {
+    "camera_index": 2, "camera_epoch": 7, "width": 640, "height": 480,
+    "fps": 59.5, "orientation": 4, "preview_mirrored": true, "facing": "external",
+    "exposure_locked": true, "focus_locked": false, "white_balance_locked": true,
+    "intrinsics_revision": 4
+  }
+}

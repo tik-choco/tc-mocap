@@ -1,0 +1,54 @@
+[package]
+name = "mocap-desktop"
+description = "Local processing app: wires capture, inference, fusion and output."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tc-mocap"
+path = "src/main.rs"
+
+[dependencies]
+mocap-core.workspace = true
+mocap-synthetic-input.workspace = true
+mocap-protocol.workspace = true
+mocap-privacy-policy.workspace = true
+mocap-capture.workspace = true
+mocap-inference.workspace = true
+mocap-transport.workspace = true
+mocap-calibration.workspace = true
+mocap-charuco.workspace = true
+mocap-time-sync.workspace = true
+mocap-body-fusion.workspace = true
+mocap-vmc-out.workspace = true
+mocap-steamvr-link.workspace = true
+mocap-vrchat-bridge.workspace = true
+mocap-diagnostics.workspace = true
+mocap-camera-registry.workspace = true
+mocap-local-server.workspace = true
+tokio = { workspace = true, features = ["io-util"] }
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+thiserror.workspace = true
+mocap-capture-mf.workspace = true
+mocap-inference-ort.workspace = true
+mocap-transport-mistlib.workspace = true
+axum.workspace = true
+bytes.workspace = true
+nalgebra.workspace = true
+mocap-link.workspace = true
+base64.workspace = true
+qrcode.workspace = true
+sha2.workspace = true
+miniz_oxide.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_Networking_WinHttp", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading"] }
+
+[dev-dependencies]
+rosc.workspace = true

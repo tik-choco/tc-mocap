@@ -1,0 +1,7 @@
+{
+  "protocol_version": 1,
+  "health": {
+    "capture_fps": 60.0, "inference_fps": 29.5, "queue_depth": 1,
+    "battery_level": 0.75, "thermal_throttled": false, "page_visible": true, "track_live": true
+  }
+}

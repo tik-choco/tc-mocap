@@ -1,0 +1,7 @@
+{
+  "jsonid": "input_profile",
+  "input_bindingui_mode": "single_device",
+  "input_source": {
+    "/pose/raw": { "type": "pose" }
+  }
+}

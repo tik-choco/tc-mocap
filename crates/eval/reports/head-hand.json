@@ -1,0 +1,1130 @@
+{
+  "disclaimer": "synthetic data — not a real-world accuracy measurement",
+  "seed": 20261114,
+  "build_profile": "release",
+  "fixture": "12 s, 60 Hz fusion; 30 Hz 720p capture; 20 ms delivery (60 Hz polling); nested front/side/back/opposite-side cameras; independent Gaussian body/face/hand noise sigma 1/3/4 px; 5% detail dropout; 2 px detail occlusion radius; fixed world errors; accuracy starts at 1.25 s",
+  "reports": [
+    {
+      "cameras": 1,
+      "vr": false,
+      "fault": false,
+      "evaluated_frames": 646,
+      "head_rotation_error_deg": {
+        "samples": 646,
+        "p50": 3.4636118262027713,
+        "p95": 6.595897682967962
+      },
+      "head_sources": [
+        0,
+        646,
+        0
+      ],
+      "missing_head_frames": 0,
+      "fingertip_position_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 23.14533051625461,
+          "p95": 67.21199083419174
+        },
+        {
+          "samples": 3230,
+          "p50": 26.04517492420564,
+          "p95": 77.59863113112914
+        }
+      ],
+      "missing_fingertip_samples": [
+        0,
+        0
+      ],
+      "wrist_relative_fingertip_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 23.366180338289446,
+          "p95": 66.71306110666087
+        },
+        {
+          "samples": 3230,
+          "p50": 26.34986430073012,
+          "p95": 77.16340733128001
+        }
+      ],
+      "missing_wrist_relative_fingertip_samples": [
+        0,
+        0
+      ],
+      "finger_joint_angle_error_deg": [
+        {
+          "samples": 6460,
+          "p50": 12.239394885291693,
+          "p95": 38.54385871780955
+        },
+        {
+          "samples": 6460,
+          "p50": 11.85372753619458,
+          "p95": 41.870606166564144
+        }
+      ],
+      "missing_joint_angle_samples": [
+        0,
+        0
+      ],
+      "finger_curl_error_deg": [
+        [
+          {
+            "samples": 646,
+            "p50": 20.07761055567706,
+            "p95": 81.73710286777299
+          },
+          {
+            "samples": 646,
+            "p50": 20.732608091329084,
+            "p95": 61.82582400250854
+          },
+          {
+            "samples": 646,
+            "p50": 18.842231170513674,
+            "p95": 64.36041296511677
+          },
+          {
+            "samples": 646,
+            "p50": 21.634013162712744,
+            "p95": 74.94543912311454
+          },
+          {
+            "samples": 646,
+            "p50": 18.894731940071484,
+            "p95": 58.0997944268069
+          }
+        ],
+        [
+          {
+            "samples": 646,
+            "p50": 26.39799781570493,
+            "p95": 71.26357796504723
+          },
+          {
+            "samples": 646,
+            "p50": 19.023083899984094,
+            "p95": 59.16992338431961
+          },
+          {
+            "samples": 646,
+            "p50": 19.827084121251076,
+            "p95": 64.24649586826833
+          },
+          {
+            "samples": 646,
+            "p50": 21.00181284533157,
+            "p95": 60.903288696936556
+          },
+          {
+            "samples": 646,
+            "p50": 28.209381083901935,
+            "p95": 111.77562273629171
+          }
+        ]
+      ],
+      "missing_curl_samples": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "fusion_step_ms": {
+        "samples": 646,
+        "p50": 0.0467,
+        "p95": 0.057
+      },
+      "fault_windows": []
+    },
+    {
+      "cameras": 1,
+      "vr": true,
+      "fault": false,
+      "evaluated_frames": 646,
+      "head_rotation_error_deg": {
+        "samples": 646,
+        "p50": 0.40434447464612444,
+        "p95": 0.5471482298947655
+      },
+      "head_sources": [
+        646,
+        0,
+        0
+      ],
+      "missing_head_frames": 0,
+      "fingertip_position_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 48.43154699096129,
+          "p95": 95.02550660469159
+        },
+        {
+          "samples": 3230,
+          "p50": 51.8404481503773,
+          "p95": 112.98329644294462
+        }
+      ],
+      "missing_fingertip_samples": [
+        0,
+        0
+      ],
+      "wrist_relative_fingertip_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 23.612639434173417,
+          "p95": 66.83019976252089
+        },
+        {
+          "samples": 3230,
+          "p50": 25.96212219425472,
+          "p95": 78.54105807835764
+        }
+      ],
+      "missing_wrist_relative_fingertip_samples": [
+        0,
+        0
+      ],
+      "finger_joint_angle_error_deg": [
+        {
+          "samples": 6460,
+          "p50": 12.441534180568281,
+          "p95": 38.47776117303754
+        },
+        {
+          "samples": 6460,
+          "p50": 11.733644110522661,
+          "p95": 41.16912496303146
+        }
+      ],
+      "missing_joint_angle_samples": [
+        0,
+        0
+      ],
+      "finger_curl_error_deg": [
+        [
+          {
+            "samples": 646,
+            "p50": 19.951326930082566,
+            "p95": 82.88958233371586
+          },
+          {
+            "samples": 646,
+            "p50": 20.985362899028917,
+            "p95": 62.05485481525455
+          },
+          {
+            "samples": 646,
+            "p50": 18.489312680151947,
+            "p95": 63.582622162656136
+          },
+          {
+            "samples": 646,
+            "p50": 21.806732863722544,
+            "p95": 80.60759359234217
+          },
+          {
+            "samples": 646,
+            "p50": 18.894972407953627,
+            "p95": 58.09979370845285
+          }
+        ],
+        [
+          {
+            "samples": 646,
+            "p50": 27.334654021340157,
+            "p95": 70.44063919079201
+          },
+          {
+            "samples": 646,
+            "p50": 17.735407953607236,
+            "p95": 59.36992010948259
+          },
+          {
+            "samples": 646,
+            "p50": 20.95906018715945,
+            "p95": 61.86815956725767
+          },
+          {
+            "samples": 646,
+            "p50": 21.952981248734098,
+            "p95": 60.48911077813402
+          },
+          {
+            "samples": 646,
+            "p50": 28.00359740239878,
+            "p95": 111.77561221845187
+          }
+        ]
+      ],
+      "missing_curl_samples": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "fusion_step_ms": {
+        "samples": 646,
+        "p50": 0.0246,
+        "p95": 0.045200000000000004
+      },
+      "fault_windows": []
+    },
+    {
+      "cameras": 2,
+      "vr": false,
+      "fault": false,
+      "evaluated_frames": 646,
+      "head_rotation_error_deg": {
+        "samples": 646,
+        "p50": 3.0130090810376484,
+        "p95": 5.815417439094002
+      },
+      "head_sources": [
+        0,
+        646,
+        0
+      ],
+      "missing_head_frames": 0,
+      "fingertip_position_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 13.708447103083836,
+          "p95": 28.54716301504544
+        },
+        {
+          "samples": 3230,
+          "p50": 12.793209785536613,
+          "p95": 26.011433221744785
+        }
+      ],
+      "missing_fingertip_samples": [
+        0,
+        0
+      ],
+      "wrist_relative_fingertip_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 14.318127528973742,
+          "p95": 30.232681697008815
+        },
+        {
+          "samples": 3230,
+          "p50": 13.279605941342473,
+          "p95": 27.537790162874614
+        }
+      ],
+      "missing_wrist_relative_fingertip_samples": [
+        0,
+        0
+      ],
+      "finger_joint_angle_error_deg": [
+        {
+          "samples": 6460,
+          "p50": 10.508257904680065,
+          "p95": 35.15395543349817
+        },
+        {
+          "samples": 6460,
+          "p50": 8.574893605454038,
+          "p95": 33.88362996230819
+        }
+      ],
+      "missing_joint_angle_samples": [
+        0,
+        0
+      ],
+      "finger_curl_error_deg": [
+        [
+          {
+            "samples": 646,
+            "p50": 16.818174303198184,
+            "p95": 69.57516643136616
+          },
+          {
+            "samples": 646,
+            "p50": 17.441942577343347,
+            "p95": 53.882178499945326
+          },
+          {
+            "samples": 646,
+            "p50": 15.689479222309517,
+            "p95": 51.3892614434461
+          },
+          {
+            "samples": 646,
+            "p50": 15.746066842784273,
+            "p95": 46.04650293288108
+          },
+          {
+            "samples": 646,
+            "p50": 19.018615376108002,
+            "p95": 55.00693874936646
+          }
+        ],
+        [
+          {
+            "samples": 646,
+            "p50": 25.609095081400465,
+            "p95": 74.21112960372638
+          },
+          {
+            "samples": 646,
+            "p50": 19.291601460824783,
+            "p95": 52.735975428703725
+          },
+          {
+            "samples": 646,
+            "p50": 14.63100078168227,
+            "p95": 47.987812311930576
+          },
+          {
+            "samples": 646,
+            "p50": 16.953887099471736,
+            "p95": 52.63675544373262
+          },
+          {
+            "samples": 646,
+            "p50": 16.030899333274157,
+            "p95": 51.60091862987747
+          }
+        ]
+      ],
+      "missing_curl_samples": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "fusion_step_ms": {
+        "samples": 646,
+        "p50": 0.0731,
+        "p95": 0.1538
+      },
+      "fault_windows": []
+    },
+    {
+      "cameras": 2,
+      "vr": true,
+      "fault": false,
+      "evaluated_frames": 646,
+      "head_rotation_error_deg": {
+        "samples": 646,
+        "p50": 0.40434447464612444,
+        "p95": 0.5471482298947655
+      },
+      "head_sources": [
+        646,
+        0,
+        0
+      ],
+      "missing_head_frames": 0,
+      "fingertip_position_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 13.708447103083836,
+          "p95": 28.54716301504544
+        },
+        {
+          "samples": 3230,
+          "p50": 12.793209785536613,
+          "p95": 26.011433221744785
+        }
+      ],
+      "missing_fingertip_samples": [
+        0,
+        0
+      ],
+      "wrist_relative_fingertip_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 14.318127528973742,
+          "p95": 30.232681697008815
+        },
+        {
+          "samples": 3230,
+          "p50": 13.279605941342473,
+          "p95": 27.537790162874614
+        }
+      ],
+      "missing_wrist_relative_fingertip_samples": [
+        0,
+        0
+      ],
+      "finger_joint_angle_error_deg": [
+        {
+          "samples": 6460,
+          "p50": 10.508257904680065,
+          "p95": 35.15395543349817
+        },
+        {
+          "samples": 6460,
+          "p50": 8.574893605454038,
+          "p95": 33.88362996230819
+        }
+      ],
+      "missing_joint_angle_samples": [
+        0,
+        0
+      ],
+      "finger_curl_error_deg": [
+        [
+          {
+            "samples": 646,
+            "p50": 16.818174303198184,
+            "p95": 69.57516643136616
+          },
+          {
+            "samples": 646,
+            "p50": 17.441942577343347,
+            "p95": 53.882178499945326
+          },
+          {
+            "samples": 646,
+            "p50": 15.689479222309517,
+            "p95": 51.3892614434461
+          },
+          {
+            "samples": 646,
+            "p50": 15.746066842784273,
+            "p95": 46.04650293288108
+          },
+          {
+            "samples": 646,
+            "p50": 19.018615376108002,
+            "p95": 55.00693874936646
+          }
+        ],
+        [
+          {
+            "samples": 646,
+            "p50": 25.609095081400465,
+            "p95": 74.21112960372638
+          },
+          {
+            "samples": 646,
+            "p50": 19.291601460824783,
+            "p95": 52.735975428703725
+          },
+          {
+            "samples": 646,
+            "p50": 14.63100078168227,
+            "p95": 47.987812311930576
+          },
+          {
+            "samples": 646,
+            "p50": 16.953887099471736,
+            "p95": 52.63675544373262
+          },
+          {
+            "samples": 646,
+            "p50": 16.030899333274157,
+            "p95": 51.60091862987747
+          }
+        ]
+      ],
+      "missing_curl_samples": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "fusion_step_ms": {
+        "samples": 646,
+        "p50": 0.0577,
+        "p95": 0.12769999999999998
+      },
+      "fault_windows": []
+    },
+    {
+      "cameras": 4,
+      "vr": false,
+      "fault": false,
+      "evaluated_frames": 646,
+      "head_rotation_error_deg": {
+        "samples": 646,
+        "p50": 2.5953149634121813,
+        "p95": 4.73050506802059
+      },
+      "head_sources": [
+        0,
+        646,
+        0
+      ],
+      "missing_head_frames": 0,
+      "fingertip_position_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 10.231851559695592,
+          "p95": 19.060527361078186
+        },
+        {
+          "samples": 3230,
+          "p50": 10.328932494849951,
+          "p95": 20.03865977882845
+        }
+      ],
+      "missing_fingertip_samples": [
+        0,
+        0
+      ],
+      "wrist_relative_fingertip_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 10.49140253956688,
+          "p95": 20.03286205267637
+        },
+        {
+          "samples": 3230,
+          "p50": 10.521491587791708,
+          "p95": 21.05958525760629
+        }
+      ],
+      "missing_wrist_relative_fingertip_samples": [
+        0,
+        0
+      ],
+      "finger_joint_angle_error_deg": [
+        {
+          "samples": 6460,
+          "p50": 7.966223713697631,
+          "p95": 27.40790508846546
+        },
+        {
+          "samples": 6460,
+          "p50": 7.65076490962121,
+          "p95": 28.135812612365868
+        }
+      ],
+      "missing_joint_angle_samples": [
+        0,
+        0
+      ],
+      "finger_curl_error_deg": [
+        [
+          {
+            "samples": 646,
+            "p50": 13.614460944711755,
+            "p95": 39.203516333316244
+          },
+          {
+            "samples": 646,
+            "p50": 11.3823847607874,
+            "p95": 36.43497951609865
+          },
+          {
+            "samples": 646,
+            "p50": 11.091400955176026,
+            "p95": 30.924007668434
+          },
+          {
+            "samples": 646,
+            "p50": 12.68820950685484,
+            "p95": 28.913259773442473
+          },
+          {
+            "samples": 646,
+            "p50": 11.62632608290326,
+            "p95": 33.09844142462008
+          }
+        ],
+        [
+          {
+            "samples": 646,
+            "p50": 14.249221993048739,
+            "p95": 44.4251400198246
+          },
+          {
+            "samples": 646,
+            "p50": 11.583613737165965,
+            "p95": 31.102610812663567
+          },
+          {
+            "samples": 646,
+            "p50": 10.790786438897202,
+            "p95": 32.20569599481599
+          },
+          {
+            "samples": 646,
+            "p50": 11.551784581287512,
+            "p95": 35.50487456556615
+          },
+          {
+            "samples": 646,
+            "p50": 12.456710112455541,
+            "p95": 33.77619230053167
+          }
+        ]
+      ],
+      "missing_curl_samples": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "fusion_step_ms": {
+        "samples": 646,
+        "p50": 0.1451,
+        "p95": 0.322
+      },
+      "fault_windows": []
+    },
+    {
+      "cameras": 4,
+      "vr": true,
+      "fault": false,
+      "evaluated_frames": 646,
+      "head_rotation_error_deg": {
+        "samples": 646,
+        "p50": 0.40434447464612444,
+        "p95": 0.5471482298947655
+      },
+      "head_sources": [
+        646,
+        0,
+        0
+      ],
+      "missing_head_frames": 0,
+      "fingertip_position_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 10.231851559695592,
+          "p95": 19.060527361078186
+        },
+        {
+          "samples": 3230,
+          "p50": 10.328932494849951,
+          "p95": 20.03865977882845
+        }
+      ],
+      "missing_fingertip_samples": [
+        0,
+        0
+      ],
+      "wrist_relative_fingertip_error_mm": [
+        {
+          "samples": 3230,
+          "p50": 10.49140253956688,
+          "p95": 20.03286205267637
+        },
+        {
+          "samples": 3230,
+          "p50": 10.521491587791708,
+          "p95": 21.05958525760629
+        }
+      ],
+      "missing_wrist_relative_fingertip_samples": [
+        0,
+        0
+      ],
+      "finger_joint_angle_error_deg": [
+        {
+          "samples": 6460,
+          "p50": 7.966223713697631,
+          "p95": 27.40790508846546
+        },
+        {
+          "samples": 6460,
+          "p50": 7.65076490962121,
+          "p95": 28.135812612365868
+        }
+      ],
+      "missing_joint_angle_samples": [
+        0,
+        0
+      ],
+      "finger_curl_error_deg": [
+        [
+          {
+            "samples": 646,
+            "p50": 13.614460944711755,
+            "p95": 39.203516333316244
+          },
+          {
+            "samples": 646,
+            "p50": 11.3823847607874,
+            "p95": 36.43497951609865
+          },
+          {
+            "samples": 646,
+            "p50": 11.091400955176026,
+            "p95": 30.924007668434
+          },
+          {
+            "samples": 646,
+            "p50": 12.68820950685484,
+            "p95": 28.913259773442473
+          },
+          {
+            "samples": 646,
+            "p50": 11.62632608290326,
+            "p95": 33.09844142462008
+          }
+        ],
+        [
+          {
+            "samples": 646,
+            "p50": 14.249221993048739,
+            "p95": 44.4251400198246
+          },
+          {
+            "samples": 646,
+            "p50": 11.583613737165965,
+            "p95": 31.102610812663567
+          },
+          {
+            "samples": 646,
+            "p50": 10.790786438897202,
+            "p95": 32.20569599481599
+          },
+          {
+            "samples": 646,
+            "p50": 11.551784581287512,
+            "p95": 35.50487456556615
+          },
+          {
+            "samples": 646,
+            "p50": 12.456710112455541,
+            "p95": 33.77619230053167
+          }
+        ]
+      ],
+      "missing_curl_samples": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "fusion_step_ms": {
+        "samples": 646,
+        "p50": 0.0717,
+        "p95": 0.2848
+      },
+      "fault_windows": []
+    },
+    {
+      "cameras": 4,
+      "vr": false,
+      "fault": true,
+      "evaluated_frames": 646,
+      "head_rotation_error_deg": {
+        "samples": 646,
+        "p50": 2.474921261266275,
+        "p95": 4.73050506802059
+      },
+      "head_sources": [
+        0,
+        556,
+        90
+      ],
+      "missing_head_frames": 0,
+      "fingertip_position_error_mm": [
+        {
+          "samples": 3060,
+          "p50": 10.102506878122844,
+          "p95": 19.278373656575596
+        },
+        {
+          "samples": 3060,
+          "p50": 10.321499174134562,
+          "p95": 20.50172574245686
+        }
+      ],
+      "missing_fingertip_samples": [
+        170,
+        170
+      ],
+      "wrist_relative_fingertip_error_mm": [
+        {
+          "samples": 3060,
+          "p50": 10.389270035170235,
+          "p95": 20.392120249196044
+        },
+        {
+          "samples": 3060,
+          "p50": 10.626844715372398,
+          "p95": 21.532532828814766
+        }
+      ],
+      "missing_wrist_relative_fingertip_samples": [
+        170,
+        170
+      ],
+      "finger_joint_angle_error_deg": [
+        {
+          "samples": 6120,
+          "p50": 7.992917069967948,
+          "p95": 27.456317467045206
+        },
+        {
+          "samples": 6120,
+          "p50": 8.10913054667847,
+          "p95": 28.308600186970693
+        }
+      ],
+      "missing_joint_angle_samples": [
+        340,
+        340
+      ],
+      "finger_curl_error_deg": [
+        [
+          {
+            "samples": 612,
+            "p50": 14.388040150614156,
+            "p95": 41.967367345735916
+          },
+          {
+            "samples": 612,
+            "p50": 11.655014309602716,
+            "p95": 37.284060968995924
+          },
+          {
+            "samples": 612,
+            "p50": 11.405813802444873,
+            "p95": 30.65391267566793
+          },
+          {
+            "samples": 612,
+            "p50": 13.807792585792757,
+            "p95": 29.014227976848108
+          },
+          {
+            "samples": 612,
+            "p50": 12.44742419083881,
+            "p95": 34.39966624650859
+          }
+        ],
+        [
+          {
+            "samples": 612,
+            "p50": 14.754972553328084,
+            "p95": 44.608197005234885
+          },
+          {
+            "samples": 612,
+            "p50": 11.580212513494489,
+            "p95": 31.102610812663464
+          },
+          {
+            "samples": 612,
+            "p50": 9.920607505707611,
+            "p95": 32.20569599481599
+          },
+          {
+            "samples": 612,
+            "p50": 11.133145821765677,
+            "p95": 35.50487456556615
+          },
+          {
+            "samples": 612,
+            "p50": 10.98155683513389,
+            "p95": 33.77619230053157
+          }
+        ]
+      ],
+      "missing_curl_samples": [
+        [
+          34,
+          34,
+          34,
+          34,
+          34
+        ],
+        [
+          34,
+          34,
+          34,
+          34,
+          34
+        ]
+      ],
+      "fusion_step_ms": {
+        "samples": 646,
+        "p50": 0.1212,
+        "p95": 0.32220000000000004
+      },
+      "fault_windows": [
+        {
+          "name": "one_camera_hand_swap",
+          "start_s": 3,
+          "end_s": 5,
+          "frames": 120,
+          "head_rotation_error_deg": {
+            "samples": 120,
+            "p50": 2.7860415787444013,
+            "p95": 5.154123863880149
+          },
+          "head_sources": [
+            0,
+            120,
+            0
+          ],
+          "missing_head_frames": 0,
+          "fingertip_position_error_mm": [
+            {
+              "samples": 600,
+              "p50": 9.26447192074932,
+              "p95": 16.961542427252382
+            },
+            {
+              "samples": 600,
+              "p50": 10.058050661915479,
+              "p95": 18.055630343260823
+            }
+          ],
+          "missing_fingertip_samples": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "all_face_details_absent",
+          "start_s": 6,
+          "end_s": 7.5,
+          "frames": 90,
+          "head_rotation_error_deg": {
+            "samples": 90,
+            "p50": 1.9989908834700787,
+            "p95": 4.183120596303835
+          },
+          "head_sources": [
+            0,
+            2,
+            88
+          ],
+          "missing_head_frames": 0,
+          "fingertip_position_error_mm": [
+            {
+              "samples": 450,
+              "p50": 10.590678033196685,
+              "p95": 19.94012907460759
+            },
+            {
+              "samples": 450,
+              "p50": 10.16254588516568,
+              "p95": 19.695151329090226
+            }
+          ],
+          "missing_fingertip_samples": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "all_hands_absent",
+          "start_s": 9,
+          "end_s": 9.8,
+          "frames": 48,
+          "head_rotation_error_deg": {
+            "samples": 48,
+            "p50": 2.614509632839116,
+            "p95": 4.705491520464361
+          },
+          "head_sources": [
+            0,
+            48,
+            0
+          ],
+          "missing_head_frames": 0,
+          "fingertip_position_error_mm": [
+            {
+              "samples": 80,
+              "p50": 12.076643915821313,
+              "p95": 17.71766144841112
+            },
+            {
+              "samples": 80,
+              "p50": 18.032447442522813,
+              "p95": 35.50786293521713
+            }
+          ],
+          "missing_fingertip_samples": [
+            160,
+            160
+          ]
+        }
+      ]
+    }
+  ],
+  "four_camera_no_details_step_ms": {
+    "samples": 2086,
+    "p50": 0.023799999999999998,
+    "p95": 0.17909999999999998
+  },
+  "four_camera_details_step_ms": {
+    "samples": 2086,
+    "p50": 0.1462,
+    "p95": 0.3292
+  },
+  "added_step_p95_ms": 0.1501,
+  "limitations": [
+    "No real camera, inference, hardware, VR device or output receiver was tested.",
+    "Calibration is exact and anatomy is generic and near the model priors; individual anatomy, detector bias, facial expressions and opaque-surface visibility are not modeled.",
+    "Details use the latest available camera frame without subframe interpolation; capture/delivery age and held poses contribute to motion error.",
+    "Errors are conditional on available estimates; missing head/tips/angles/curls are counted separately. Held and anatomically inferred estimates remain in error distributions.",
+    "VR head sample is noiseless with 10 ms motion delay; camera-only fingers receive no VR wrist anchors.",
+    "Timing is step_into only, same production engine with detail vectors cleared/intact, 1.25 s warmup and 2,086 measured steps per 36 s fixture; includes body-head fallback in baseline. OS scheduling and competing processes affect p95.",
+    "Joint-angle metric compares adjacent-segment interior angles (equivalent absolute flexion error), without phalanx twist. Geometric curl sums unsigned MCP/PIP/DIP bends using wrist->middle MCP palm direction; thumb sums wrist->CMC/proximal, MCP and IP bends. The base bend includes abduction, not exact signed sagittal flexion or fitter angle sum.",
+    "Wrist-relative tip errors subtract predicted and true wrists separately without fitting rotation or scale; absolute world tip errors remain primary."
+  ]
+}

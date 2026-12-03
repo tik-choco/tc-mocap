@@ -1,0 +1,19 @@
+[package]
+name = "mocap-steamvr-driver"
+description = "SteamVR (OpenVR) driver exposing tc-mocap virtual trackers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# SteamVR loads `bin/win64/driver_<name>.dll`; the rlib keeps unit tests linkable.
+name = "driver_tc_mocap"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+mocap-steamvr-link.workspace = true
+
+[build-dependencies]
+cc.workspace = true

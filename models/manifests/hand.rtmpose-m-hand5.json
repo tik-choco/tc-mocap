@@ -1,0 +1,124 @@
+{
+  "model_id": "hand.rtmpose-m-hand5",
+  "revision": "20230320",
+  "provider": "mmdet/mmpose mmdeploy ONNX export",
+  "weights": "hand.onnx",
+  "sha256": "39e858936bca0f94c09847d4e70b68a51d6c0adac61f36b457fcadb54621cd29",
+  "input": {
+    "name": "input",
+    "shape": [
+      1,
+      3,
+      256,
+      256
+    ],
+    "color_order": "RGB",
+    "mean": [
+      123.675,
+      116.28,
+      103.53
+    ],
+    "std": [
+      58.395,
+      57.12,
+      57.375
+    ],
+    "resize_mode": "roi_affine"
+  },
+  "output": {
+    "kind": "simcc",
+    "split_ratio": 2
+  },
+  "keypoint_count": 21,
+  "joint_mapping": [],
+  "weights_license": "Apache-2.0 (code and weights per upstream repositories)",
+  "training_data_terms": "unverified; hand5 training-data terms require independent review",
+  "redistribution": "unverified",
+  "required_runtime": "ONNX Runtime =1.24.2",
+  "detail_mapping": [
+    {
+      "model_index": 0,
+      "detail_id": 0
+    },
+    {
+      "model_index": 1,
+      "detail_id": 1
+    },
+    {
+      "model_index": 2,
+      "detail_id": 2
+    },
+    {
+      "model_index": 3,
+      "detail_id": 3
+    },
+    {
+      "model_index": 4,
+      "detail_id": 4
+    },
+    {
+      "model_index": 5,
+      "detail_id": 5
+    },
+    {
+      "model_index": 6,
+      "detail_id": 6
+    },
+    {
+      "model_index": 7,
+      "detail_id": 7
+    },
+    {
+      "model_index": 8,
+      "detail_id": 8
+    },
+    {
+      "model_index": 9,
+      "detail_id": 9
+    },
+    {
+      "model_index": 10,
+      "detail_id": 10
+    },
+    {
+      "model_index": 11,
+      "detail_id": 11
+    },
+    {
+      "model_index": 12,
+      "detail_id": 12
+    },
+    {
+      "model_index": 13,
+      "detail_id": 13
+    },
+    {
+      "model_index": 14,
+      "detail_id": 14
+    },
+    {
+      "model_index": 15,
+      "detail_id": 15
+    },
+    {
+      "model_index": 16,
+      "detail_id": 16
+    },
+    {
+      "model_index": 17,
+      "detail_id": 17
+    },
+    {
+      "model_index": 18,
+      "detail_id": 18
+    },
+    {
+      "model_index": 19,
+      "detail_id": 19
+    },
+    {
+      "model_index": 20,
+      "detail_id": 20
+    }
+  ]
+}

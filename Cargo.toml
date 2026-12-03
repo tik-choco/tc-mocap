@@ -1,0 +1,106 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/protocol",
+    "crates/privacy-policy",
+    "crates/capture",
+    "crates/capture-mf",
+    "crates/inference",
+    "crates/inference-ort",
+    "crates/transport",
+    "crates/transport-mistlib",
+    "crates/calibration",
+    "crates/charuco",
+    "crates/link",
+    "crates/time-sync",
+    "crates/body-fusion",
+    "crates/vrchat-bridge",
+    "crates/vmc-out",
+    "crates/steamvr-link",
+    "crates/steamvr-driver",
+    "crates/diagnostics",
+    "crates/synthetic-input",
+    "crates/camera-registry",
+    "crates/local-server",
+    "crates/eval",
+    "apps/desktop",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "MPL-2.0"
+publish = false
+
+[workspace.dependencies]
+# internal
+mocap-core = { path = "crates/core" }
+mocap-protocol = { path = "crates/protocol" }
+mocap-privacy-policy = { path = "crates/privacy-policy" }
+mocap-capture = { path = "crates/capture" }
+mocap-capture-mf = { path = "crates/capture-mf" }
+mocap-inference = { path = "crates/inference" }
+mocap-inference-ort = { path = "crates/inference-ort" }
+mocap-transport = { path = "crates/transport" }
+mocap-transport-mistlib = { path = "crates/transport-mistlib" }
+mocap-calibration = { path = "crates/calibration" }
+mocap-time-sync = { path = "crates/time-sync" }
+mocap-body-fusion = { path = "crates/body-fusion" }
+mocap-vrchat-bridge = { path = "crates/vrchat-bridge" }
+mocap-vmc-out = { path = "crates/vmc-out" }
+mocap-steamvr-link = { path = "crates/steamvr-link" }
+mocap-diagnostics = { path = "crates/diagnostics" }
+mocap-synthetic-input = { path = "crates/synthetic-input" }
+mocap-camera-registry = { path = "crates/camera-registry" }
+mocap-local-server = { path = "crates/local-server" }
+mocap-charuco = { path = "crates/charuco" }
+mocap-link = { path = "crates/link" }
+
+# external (exact pins are in Cargo.lock; bump deliberately, never auto-follow)
+nalgebra = { version = "0.35", features = ["serde-serialize"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio = { version = "1.53", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal"] }
+bytes = "1"
+prost = "0.14"
+prost-build = "0.14"
+protox = "0.9"
+rosc = "0.11"
+mdns-sd = "0.21"
+axum = { version = "0.8", features = ["ws"] }
+tower-http = { version = "0.7", features = ["fs", "set-header"] }
+tokio-tungstenite = "0.30"
+rand = "0.9"
+cc = "1.6"
+sha2 = "0.10"
+miniz_oxide = "0.8"
+hex = "0.4"
+base64 = "0.22"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Performance",
+    "Win32_Networking_WinHttp",
+] }
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["load-dynamic", "ndarray", "cuda", "tensorrt", "directml", "std"] }
+ndarray = "0.17"
+approx = "0.5"
+ring = "0.17"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+windows-core = "0.62"
+# mistlib v0.6.4 (native WebRTC/Nostr). Pinned commit; the PWA pins the same release on npm.
+mistlib-native = { git = "https://github.com/tik-choco-lab/mistlib", rev = "0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8" }
+
+[profile.release]
+debug = 1
+lto = "thin"
+codegen-units = 1
+
+[profile.dev.package."*"]
+opt-level = 2

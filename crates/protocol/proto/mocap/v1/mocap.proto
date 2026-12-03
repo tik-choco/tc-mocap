@@ -1,0 +1,215 @@
+// Wire protocol between capture devices (PWA / native) and the processing PC.
+// Binary protobuf only; JSON is reserved for configuration and diagnostics.
+// Every message is wrapped in an Envelope. Receivers enforce limits in
+// mocap-protocol::limits (64 KiB per message by default) before decoding further.
+syntax = "proto3";
+
+package mocap.v1;
+
+// Current protocol version. Bump on incompatible change.
+// PROTOCOL_VERSION = 1
+
+message Envelope {
+  uint32 protocol_version = 1;
+  oneof body {
+    Hello hello = 10;
+    Capabilities capabilities = 11;
+    TimeSync time_sync = 12;
+    CameraDescriptor camera_descriptor = 13;
+    CalibrationObservation calibration_observation = 14;
+    Pose2DFrame pose2d_frame = 15;
+    Health health = 16;
+    Goodbye goodbye = 17;
+    // Host -> device only.
+    CalibrationControl calibration_control = 18;
+    CalibrationFeedback calibration_feedback = 19;
+  }
+}
+
+enum ProcessingMode {
+  PROCESSING_MODE_UNSPECIFIED = 0;
+  // Default. Video never leaves the capture device.
+  PROCESSING_MODE_KEYPOINTS_ONLY = 1;
+  // Explicit per-device opt-in only; never selected automatically.
+  PROCESSING_MODE_LAN_VIDEO = 2;
+}
+
+message Hello {
+  uint32 min_protocol_version = 1;
+  uint32 max_protocol_version = 2;
+  // Device id assigned at pairing (derived from key fingerprint).
+  uint64 device_id = 3;
+  uint64 session_id = 4;
+  ProcessingMode mode = 5;
+  // App build identifier (no personal data).
+  string app_version = 6;
+}
+
+message Capabilities {
+  repeated string model_ids = 1;
+  bool webgpu = 2;
+  bool offscreen_canvas = 3;
+  bool request_video_frame_callback = 4;
+  bool capture_time_available = 5;
+  uint32 max_cameras = 6;
+}
+
+// Four-timestamp round trip. Host sends t1; device fills t2/t3; host records t4 locally.
+message TimeSync {
+  uint32 round_id = 1;
+  // Clock ids distinguish timelines on one device (e.g. performance.now vs media timeline).
+  uint64 device_clock_id = 2;
+  sint64 host_send_ns = 3;      // t1, host monotonic
+  sint64 device_receive_ns = 4; // t2, device monotonic
+  sint64 device_send_ns = 5;    // t3, device monotonic
+}
+
+enum Orientation {
+  ORIENTATION_UNSPECIFIED = 0;
+  ORIENTATION_0 = 1;
+  ORIENTATION_90 = 2;
+  ORIENTATION_180 = 3;
+  ORIENTATION_270 = 4;
+}
+
+// Row-major 2x3 affine transform mapping model/crop coordinates to source image pixels.
+message Affine2D {
+  float a = 1;
+  float b = 2;
+  float tx = 3;
+  float c = 4;
+  float d = 5;
+  float ty = 6;
+}
+
+message CameraDescriptor {
+  uint32 camera_index = 1;
+  uint32 camera_epoch = 2;
+  // Actual (not requested) settings reported by the device.
+  uint32 width = 3;
+  uint32 height = 4;
+  float fps = 5;
+  Orientation orientation = 6;
+  // True when the *preview* is mirrored; transmitted coordinates are always unmirrored.
+  bool preview_mirrored = 7;
+  string facing = 8; // "environment" | "user" | "external" | ""
+  bool exposure_locked = 9;
+  bool focus_locked = 10;
+  bool white_balance_locked = 11;
+  uint32 intrinsics_revision = 12;
+}
+
+message BoardCorner {
+  uint32 id = 1;
+  float u = 2;
+  float v = 3;
+}
+
+message CalibrationObservation {
+  uint32 camera_index = 1;
+  uint32 camera_epoch = 2;
+  uint64 sequence = 3;
+  uint64 source_clock_id = 4;
+  sint64 frame_timestamp_ns = 5;
+  string board_id = 6;
+  repeated BoardCorner corners = 7;
+}
+
+enum TimestampKind {
+  TIMESTAMP_KIND_UNKNOWN = 0;
+  TIMESTAMP_KIND_SENSOR = 1;
+  TIMESTAMP_KIND_DRIVER = 2;
+  TIMESTAMP_KIND_MEDIA_TIMELINE = 3;
+  TIMESTAMP_KIND_PRESENTATION_ESTIMATE = 4;
+  TIMESTAMP_KIND_ARRIVAL = 5;
+}
+
+message JointObservation {
+  // Semantic joint id (mocap_core::Joint as u16). Missing joints are omitted, never zero-filled.
+  uint32 joint = 1;
+  // Pixels of the unmirrored, distorted calibration image.
+  float u = 2;
+  float v = 3;
+  // Raw model score; not a calibrated probability.
+  float score = 4;
+  optional float visibility = 5;
+}
+
+message Pose2DFrame {
+  // identification
+  uint64 session_id = 1;
+  uint32 camera_index = 2;
+  uint32 camera_epoch = 3;
+  uint64 sequence = 4;
+  // model
+  string model_id = 5;
+  string joint_schema_id = 6;
+  string model_revision = 7;
+  uint32 person_track_id = 8;
+  // time (device clock; host maps via TimeSync)
+  uint64 source_clock_id = 9;
+  sint64 frame_timestamp_ns = 10;
+  TimestampKind timestamp_kind = 11;
+  uint32 timestamp_uncertainty_us = 12;
+  sint64 inference_end_ns = 13;
+  // image
+  uint32 image_width = 14;
+  uint32 image_height = 15;
+  Orientation orientation = 16;
+  Affine2D crop_to_image = 17;
+  uint32 intrinsics_revision = 18;
+  // observations
+  repeated JointObservation joints = 19;
+  // quality
+  optional float blur = 20;
+  uint32 inference_us = 21;
+  uint32 dropped_frames = 22;
+  // Face/hand detail points; `joint` is a DetailPoint id (0..51, see crates/core detail.rs).
+  // Optional: older senders omit it. Same pixel conventions as `joints`.
+  repeated JointObservation details = 23;
+}
+
+message Health {
+  float capture_fps = 1;
+  float inference_fps = 2;
+  uint32 queue_depth = 3;
+  optional float battery_level = 4;
+  optional bool thermal_throttled = 5;
+  bool page_visible = 6;
+  bool track_live = 7;
+}
+
+message Goodbye {
+  string reason = 1;
+}
+
+// ChArUco board definition (OpenCV CharucoBoard layout, default pattern).
+message BoardSpec {
+  string board_id = 1;
+  uint32 squares_x = 2;
+  uint32 squares_y = 3;
+  float square_m = 4;
+  float marker_m = 5;
+  string dictionary = 6; // "DICT_4X4_50"
+}
+
+// Host -> device: start/stop on-device board detection for one camera.
+// The device sends CalibrationObservation only while enabled; never images.
+message CalibrationControl {
+  uint32 camera_index = 1;
+  uint32 camera_epoch = 2;
+  bool enabled = 3;
+  BoardSpec board = 4;
+  float max_rate_hz = 5; // device-side cap on observations per second
+}
+
+// Host -> device: numeric progress so the person holding the board sees guidance.
+message CalibrationFeedback {
+  uint32 camera_index = 1;
+  string stage = 2; // "intrinsics" | "world" | "fitting" | "done" | "failed"
+  float coverage = 3; // 0..1
+  uint32 fit_views = 4;
+  uint32 validation_views = 5;
+  string hint = 6; // machine-readable hint id, e.g. "TiltMore"
+  uint32 last_corners = 7;
+}

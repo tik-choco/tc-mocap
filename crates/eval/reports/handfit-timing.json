@@ -1,0 +1,49 @@
+{
+  "disclaimer": "synthetic data — not a real-world accuracy measurement",
+  "build_profile": "release",
+  "method": "Three consecutive post-validation paired runs; step_into only; see head-hand.md for exclusions and limitations.",
+  "runs": [
+    {
+      "run": 1,
+      "no_details_step_ms": {
+        "samples": 2086,
+        "p50": 0.0493,
+        "p95": 0.1852
+      },
+      "details_step_ms": {
+        "samples": 2086,
+        "p50": 0.2803,
+        "p95": 0.41869999999999996
+      },
+      "added_step_p95_ms": 0.23349999999999996
+    },
+    {
+      "run": 2,
+      "no_details_step_ms": {
+        "samples": 2086,
+        "p50": 0.0229,
+        "p95": 0.1688
+      },
+      "details_step_ms": {
+        "samples": 2086,
+        "p50": 0.1719,
+        "p95": 0.3212
+      },
+      "added_step_p95_ms": 0.15239999999999998
+    },
+    {
+      "run": 3,
+      "no_details_step_ms": {
+        "samples": 2086,
+        "p50": 0.023799999999999998,
+        "p95": 0.17909999999999998
+      },
+      "details_step_ms": {
+        "samples": 2086,
+        "p50": 0.1462,
+        "p95": 0.3292
+      },
+      "added_step_p95_ms": 0.1501
+    }
+  ]
+}

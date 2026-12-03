@@ -1,0 +1,48 @@
+# Build output
+/target
+node_modules/
+dist/
+
+# Secrets and local data (this repository is public)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+secrets/
+/data/
+/local/
+
+# Model weights and runtime binaries are never committed (see models/README.md)
+*.onnx
+*.dll
+*.task
+*.tflite
+*.engine
+onnxruntime*.dll
+DirectML*.dll
+/models/weights/
+/vendor/
+
+# Recordings / diagnostics must never be committed
+*.mp4
+*.webm
+*.log
+
+# Internal development notes (not public)
+/internal/
+/SPEC.md
+/AGENTS.md
+/CLAUDE.md
+/.agents/
+/.claude/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Python environments (dev tools)
+.venv/
+__pycache__/

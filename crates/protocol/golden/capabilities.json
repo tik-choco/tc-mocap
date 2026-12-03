@@ -1,0 +1,8 @@
+{
+  "protocol_version": 1,
+  "capabilities": {
+    "model_ids": ["example-model", "example-model-small"],
+    "webgpu": true, "offscreen_canvas": false, "request_video_frame_callback": true,
+    "capture_time_available": false, "max_cameras": 2
+  }
+}

@@ -1,0 +1,11 @@
+[package]
+name = "mocap-steamvr-link"
+description = "Loopback datagram protocol between the desktop app and the SteamVR tracker driver."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Dependency-free on purpose: the SteamVR driver DLL links this crate.
+[dependencies]

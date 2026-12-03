@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local inference model manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model_id",
+    "revision",
+    "provider",
+    "weights",
+    "sha256",
+    "input",
+    "output",
+    "keypoint_count",
+    "joint_mapping",
+    "weights_license",
+    "training_data_terms",
+    "redistribution",
+    "required_runtime"
+  ],
+  "properties": {
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Free-text provenance for the exact locally supplied weights."
+    },
+    "weights": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\:]+$",
+      "not": {
+        "enum": [
+          ".",
+          ".."
+        ]
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "shape",
+        "color_order",
+        "mean",
+        "std"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shape": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "const": 1
+            },
+            {
+              "const": 3
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8192
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8192
+            }
+          ]
+        },
+        "color_order": {
+          "enum": [
+            "RGB",
+            "BGR"
+          ]
+        },
+        "mean": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "std": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "resize_mode": {
+          "enum": [
+            "roi_affine",
+            "letterbox"
+          ],
+          "default": "roi_affine"
+        },
+        "pad_anchor": {
+          "enum": [
+            "center",
+            "top_left"
+          ],
+          "default": "center"
+        },
+        "pad_value": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "default": [
+            0,
+            0,
+            0
+          ]
+        },
+        "pad_to_square": {
+          "type": "boolean",
+          "default": false
+        },
+        "size_divisor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192,
+          "default": 1,
+          "description": "Static input dimensions must include padding to this divisor."
+        }
+      }
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "split_ratio"
+          ],
+          "properties": {
+            "kind": {
+              "const": "simcc"
+            },
+            "split_ratio": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 16
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "heatmap"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "detector_dets_labels"
+            }
+          }
+        }
+      ]
+    },
+    "keypoint_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1024
+    },
+    "joint_mapping": {
+      "type": "array",
+      "maxItems": 25,
+      "uniqueItems": true,
+      "description": "Indices and semantic IDs must each be unique; model_index must be below keypoint_count. The loader enforces these cross-field rules.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_index",
+          "joint_id"
+        ],
+        "properties": {
+          "model_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1023
+          },
+          "joint_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24
+          }
+        }
+      }
+    },
+    "weights_license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "training_data_terms": {
+      "type": "string",
+      "minLength": 1
+    },
+    "redistribution": {
+      "enum": [
+        "allowed",
+        "not_allowed",
+        "unverified"
+      ]
+    },
+    "required_runtime": {
+      "type": "string",
+      "minLength": 1
+    },
+    "detail_mapping": {
+      "type": "array",
+      "maxItems": 51,
+      "uniqueItems": true,
+      "default": [],
+      "description": "Optional additive detail mappings; indices and detail IDs must each be unique.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_index",
+          "detail_id"
+        ],
+        "properties": {
+          "model_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1023
+          },
+          "detail_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "output": {
+            "properties": {
+              "kind": {
+                "const": "detector_dets_labels"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "keypoint_count": {
+            "const": 0
+          },
+          "joint_mapping": {
+            "maxItems": 0
+          },
+          "detail_mapping": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "keypoint_count": {
+            "minimum": 1
+          }
+        },
+        "anyOf": [
+          {
+            "properties": {
+              "joint_mapping": {
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "detail_mapping"
+            ],
+            "properties": {
+              "detail_mapping": {
+                "minItems": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

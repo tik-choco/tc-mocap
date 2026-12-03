@@ -1,0 +1,9 @@
+{
+  "protocol_version": 1,
+  "calibration_observation": {
+    "camera_index": 2, "camera_epoch": 7, "sequence": "9007199254740997",
+    "source_clock_id": "9007199254740999", "frame_timestamp_ns": "9007199254740993",
+    "board_id": "example-board",
+    "corners": [{"id": 0, "u": 16.5, "v": 32.25}, {"id": 511, "u": 600.0, "v": 440.0}]
+  }
+}

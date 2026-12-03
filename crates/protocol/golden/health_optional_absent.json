@@ -1,0 +1,7 @@
+{
+  "protocol_version": 1,
+  "health": {
+    "capture_fps": 0.0, "inference_fps": 0.0, "queue_depth": 0,
+    "battery_level": null, "thermal_throttled": null, "page_visible": false, "track_live": false
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "model_id": "wholebody.rtmw-dw-l-m",
+  "revision": "20231122",
+  "provider": "mmdet/mmpose mmdeploy ONNX export",
+  "weights": "wholebody.onnx",
+  "sha256": "68db326c5c6f3273456f803eae0faf5440478369f2c3ee67258d2f36512e8d76",
+  "input": {
+    "name": "input",
+    "shape": [
+      1,
+      3,
+      256,
+      192
+    ],
+    "color_order": "RGB",
+    "mean": [
+      123.675,
+      116.28,
+      103.53
+    ],
+    "std": [
+      58.395,
+      57.12,
+      57.375
+    ],
+    "resize_mode": "roi_affine"
+  },
+  "output": {
+    "kind": "simcc",
+    "split_ratio": 2
+  },
+  "keypoint_count": 133,
+  "joint_mapping": [
+    {
+      "model_index": 0,
+      "joint_id": 0
+    },
+    {
+      "model_index": 1,
+      "joint_id": 1
+    },
+    {
+      "model_index": 2,
+      "joint_id": 2
+    },
+    {
+      "model_index": 3,
+      "joint_id": 3
+    },
+    {
+      "model_index": 4,
+      "joint_id": 4
+    },
+    {
+      "model_index": 5,
+      "joint_id": 5
+    },
+    {
+      "model_index": 6,
+      "joint_id": 6
+    },
+    {
+      "model_index": 7,
+      "joint_id": 7
+    },
+    {
+      "model_index": 8,
+      "joint_id": 8
+    },
+    {
+      "model_index": 9,
+      "joint_id": 9
+    },
+    {
+      "model_index": 10,
+      "joint_id": 10
+    },
+    {
+      "model_index": 11,
+      "joint_id": 11
+    },
+    {
+      "model_index": 12,
+      "joint_id": 12
+    },
+    {
+      "model_index": 13,
+      "joint_id": 13
+    },
+    {
+      "model_index": 14,
+      "joint_id": 14
+    },
+    {
+      "model_index": 15,
+      "joint_id": 15
+    },
+    {
+      "model_index": 16,
+      "joint_id": 16
+    },
+    {
+      "model_index": 17,
+      "joint_id": 17
+    },
+    {
+      "model_index": 18,
+      "joint_id": 18
+    },
+    {
+      "model_index": 19,
+      "joint_id": 19
+    },
+    {
+      "model_index": 20,
+      "joint_id": 20
+    },
+    {
+      "model_index": 21,
+      "joint_id": 21
+    },
+    {
+      "model_index": 22,
+      "joint_id": 22
+    }
+  ],
+  "weights_license": "Apache-2.0 (code and weights per upstream repositories)",
+  "training_data_terms": "unverified; Cocktail14 training-data terms may include non-commercial/research restrictions",
+  "redistribution": "unverified",
+  "required_runtime": "ONNX Runtime =1.24.2",
+  "detail_mapping": [
+    {
+      "model_index": 91,
+      "detail_id": 0
+    },
+    {
+      "model_index": 92,
+      "detail_id": 1
+    },
+    {
+      "model_index": 93,
+      "detail_id": 2
+    },
+    {
+      "model_index": 94,
+      "detail_id": 3
+    },
+    {
+      "model_index": 95,
+      "detail_id": 4
+    },
+    {
+      "model_index": 96,
+      "detail_id": 5
+    },
+    {
+      "model_index": 97,
+      "detail_id": 6
+    },
+    {
+      "model_index": 98,
+      "detail_id": 7
+    },
+    {
+      "model_index": 99,
+      "detail_id": 8
+    },
+    {
+      "model_index": 100,
+      "detail_id": 9
+    },
+    {
+      "model_index": 101,
+      "detail_id": 10
+    },
+    {
+      "model_index": 102,
+      "detail_id": 11
+    },
+    {
+      "model_index": 103,
+      "detail_id": 12
+    },
+    {
+      "model_index": 104,
+      "detail_id": 13
+    },
+    {
+      "model_index": 105,
+      "detail_id": 14
+    },
+    {
+      "model_index": 106,
+      "detail_id": 15
+    },
+    {
+      "model_index": 107,
+      "detail_id": 16
+    },
+    {
+      "model_index": 108,
+      "detail_id": 17
+    },
+    {
+      "model_index": 109,
+      "detail_id": 18
+    },
+    {
+      "model_index": 110,
+      "detail_id": 19
+    },
+    {
+      "model_index": 111,
+      "detail_id": 20
+    },
+    {
+      "model_index": 112,
+      "detail_id": 21
+    },
+    {
+      "model_index": 113,
+      "detail_id": 22
+    },
+    {
+      "model_index": 114,
+      "detail_id": 23
+    },
+    {
+      "model_index": 115,
+      "detail_id": 24
+    },
+    {
+      "model_index": 116,
+      "detail_id": 25
+    },
+    {
+      "model_index": 117,
+      "detail_id": 26
+    },
+    {
+      "model_index": 118,
+      "detail_id": 27
+    },
+    {
+      "model_index": 119,
+      "detail_id": 28
+    },
+    {
+      "model_index": 120,
+      "detail_id": 29
+    },
+    {
+      "model_index": 121,
+      "detail_id": 30
+    },
+    {
+      "model_index": 122,
+      "detail_id": 31
+    },
+    {
+      "model_index": 123,
+      "detail_id": 32
+    },
+    {
+      "model_index": 124,
+      "detail_id": 33
+    },
+    {
+      "model_index": 125,
+      "detail_id": 34
+    },
+    {
+      "model_index": 126,
+      "detail_id": 35
+    },
+    {
+      "model_index": 127,
+      "detail_id": 36
+    },
+    {
+      "model_index": 128,
+      "detail_id": 37
+    },
+    {
+      "model_index": 129,
+      "detail_id": 38
+    },
+    {
+      "model_index": 130,
+      "detail_id": 39
+    },
+    {
+      "model_index": 131,
+      "detail_id": 40
+    },
+    {
+      "model_index": 132,
+      "detail_id": 41
+    },
+    {
+      "model_index": 65,
+      "detail_id": 42
+    },
+    {
+      "model_index": 68,
+      "detail_id": 43
+    },
+    {
+      "model_index": 62,
+      "detail_id": 44
+    },
+    {
+      "model_index": 59,
+      "detail_id": 45
+    },
+    {
+      "model_index": 77,
+      "detail_id": 46
+    },
+    {
+      "model_index": 71,
+      "detail_id": 47
+    },
+    {
+      "model_index": 50,
+      "detail_id": 48
+    },
+    {
+      "model_index": 53,
+      "detail_id": 49
+    },
+    {
+      "model_index": 31,
+      "detail_id": 50
+    }
+  ]
+}

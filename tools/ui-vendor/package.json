@@ -1,0 +1,14 @@
+{
+  "name": "tc-mocap-ui-vendor",
+  "private": true,
+  "type": "module",
+  "description": "Builds apps/desktop/ui/vendor/vrm-runtime.js (three.js + three-vrm) for the loopback admin UI.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@pixiv/three-vrm": "3.5.4",
+    "esbuild": "0.25.12",
+    "three": "0.180.0"
+  }
+}

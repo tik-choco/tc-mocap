@@ -1,0 +1,16 @@
+{
+  "protocol_version": 1,
+  "pose2d_frame": {
+    "session_id": "9007199254740995", "camera_index": 2, "camera_epoch": 7,
+    "sequence": "9007199254740997", "model_id": "example-model",
+    "joint_schema_id": "body-v1", "model_revision": "r1", "person_track_id": 3,
+    "source_clock_id": "9007199254740999", "frame_timestamp_ns": "9007199254740993",
+    "timestamp_kind": 3, "timestamp_uncertainty_us": 2500,
+    "inference_end_ns": "9007199254740995", "image_width": 640, "image_height": 480,
+    "orientation": 2, "crop_to_image": {"a": 2.0, "b": 0.25, "tx": 16.0, "c": -0.5, "d": 2.0, "ty": 8.0},
+    "intrinsics_revision": 4,
+    "joints": [{"joint": 0, "u": 0.0, "v": 32.0, "score": 0.5, "visibility": null},
+               {"joint": 11, "u": 320.0, "v": 240.0, "score": 1.0, "visibility": null}],
+    "blur": null, "inference_us": 8000, "dropped_frames": 2
+  }
+}

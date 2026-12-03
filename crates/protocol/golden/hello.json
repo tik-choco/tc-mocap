@@ -1,0 +1,8 @@
+{
+  "protocol_version": 1,
+  "hello": {
+    "min_protocol_version": 1, "max_protocol_version": 2,
+    "device_id": "18446744073709551615", "session_id": "9007199254740995",
+    "mode": 1, "app_version": "0.1.0"
+  }
+}

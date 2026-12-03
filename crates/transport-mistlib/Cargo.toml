@@ -1,0 +1,25 @@
+[package]
+name = "mocap-transport-mistlib"
+description = "mistlib transport adapter (Nostr signaling, direct WebRTC data channels)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mocap-core.workspace = true
+mocap-transport.workspace = true
+mocap-link.workspace = true
+base64.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+bytes.workspace = true
+tokio.workspace = true
+rand.workspace = true
+mistlib-native.workspace = true
+
+[dev-dependencies]
+tokio-tungstenite.workspace = true

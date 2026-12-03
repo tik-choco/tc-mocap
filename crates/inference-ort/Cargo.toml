@@ -1,0 +1,19 @@
+[package]
+name = "mocap-inference-ort"
+description = "ONNX Runtime boundary (dynamically loaded, pinned version)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+mocap-core.workspace = true
+mocap-capture.workspace = true
+mocap-inference.workspace = true
+ort = { workspace = true, features = ["api-24"] }
+ndarray.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
