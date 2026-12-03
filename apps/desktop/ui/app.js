@@ -2,13 +2,121 @@ import { bodyCalibrationError, bodyCalibrationHint, bodyHeightPayload, bodyCalib
 import { createPreview } from "./preview.js";
 import { accuracyLabel, accuracyRegions, vmcStatus, steamVrStatus, steamVrError } from "./format.js";
 
+const copy = {
+  "ja": {
+    "title": "tc-mocap セットアップ",
+    "language": "言語",
+    "skip-preview": "プレビューへ",
+    "demo-calibrate": "動きのプレビューを開始",
+    "preview-details-label": "詳細",
+    "settings-label": "設定",
+    "privacy-label": "プライバシー",
+    "emergency": "緊急停止",
+    "hand-model-label": "指モデル未取得",
+    "hand-model-download": "取得",
+    "next-action": "次にやること",
+    "camera-chips": "カメラ",
+    "preview": "3Dプレビュー",
+    "preview-canvas": "3D骨格・カメラ配置のプレビュー。矢印キーで回転、プラスとマイナスで拡大縮小、Homeでリセット",
+    "demoReady": "カメラやVR機器なしでデモの動きを確認できます。",
+    "demoStarting": "デモのプレビューを準備しています…",
+    "demoRunning": "3Dプレビューでデモの動きを確認できます。",
+    "demoFailed": "プレビューを開始できませんでした。もう一度お試しください。",
+    "connecting": "接続を確認しています。",
+    "disconnected": "PCとの接続を確認してください。",
+    "stopped": "停止中です。",
+    "pairing": "スマホの番号を確認してください。",
+    "checkCamera": "カメラを確認してください。",
+    "addCamera": "カメラを追加してください。",
+    "calibrate": "校正を進めてください。",
+    "motion": "動きを確認できます。",
+    "tracking": "追跡中です。",
+    "checkOutput": "出力を確認してください。",
+    "actionError": "操作に失敗しました。設定を確認してください。",
+    "cameras": "カメラ",
+    "vr-calibration": "校正",
+    "trackingCaption": "出力",
+    "showPreview": "表示",
+  },
+  "en": {
+    "title": "tc-mocap Setup",
+    "language": "Language",
+    "skip-preview": "Skip to preview",
+    "demo-calibrate": "Start motion preview",
+    "preview-details-label": "Details",
+    "settings-label": "Settings",
+    "privacy-label": "Privacy",
+    "emergency": "Emergency stop",
+    "hand-model-label": "Hand model missing",
+    "hand-model-download": "Download",
+    "next-action": "Next action",
+    "camera-chips": "Cameras",
+    "preview": "3D preview",
+    "preview-canvas": "3D skeleton and camera layout. Use arrow keys to rotate, plus and minus to zoom, and Home to reset.",
+    "demoReady": "Start the demo without a camera or VR equipment.",
+    "demoStarting": "Preparing motion preview…",
+    "demoRunning": "Motion preview started. Watch the skeleton move.",
+    "demoFailed": "Could not start the preview. Try again.",
+    "connecting": "Connecting…",
+    "disconnected": "Check the connection to this PC.",
+    "stopped": "Output is stopped.",
+    "pairing": "Confirm the code on your phone.",
+    "checkCamera": "Check your cameras.",
+    "addCamera": "Add a camera.",
+    "calibrate": "Continue calibration.",
+    "motion": "Motion is available to preview.",
+    "tracking": "Tracking is active.",
+    "checkOutput": "Check the output.",
+    "actionError": "Action failed. Check Settings.",
+    "cameras": "Cameras",
+    "vr-calibration": "Calibration",
+    "trackingCaption": "Output",
+    "showPreview": "Show preview",
+  },
+  "zh-CN": {
+    "title": "tc-mocap 设置",
+    "language": "语言",
+    "skip-preview": "跳转到预览",
+    "demo-calibrate": "启动动作预览",
+    "preview-details-label": "详情",
+    "settings-label": "设置",
+    "privacy-label": "隐私",
+    "emergency": "紧急停止",
+    "hand-model-label": "缺少手部模型",
+    "hand-model-download": "下载",
+    "next-action": "下一步",
+    "camera-chips": "摄像头",
+    "preview": "3D 预览",
+    "preview-canvas": "3D 骨架和摄像头布局。方向键旋转，加号和减号缩放，Home 键重置。",
+    "demoReady": "无需摄像头或 VR 设备即可体验演示。",
+    "demoStarting": "正在准备动作预览…",
+    "demoRunning": "动作预览已启动。请观看骨架动作。",
+    "demoFailed": "无法启动预览，请重试。",
+    "connecting": "正在连接…",
+    "disconnected": "请检查与此电脑的连接。",
+    "stopped": "输出已停止。",
+    "pairing": "请确认手机上的验证码。",
+    "checkCamera": "请检查摄像头。",
+    "addCamera": "请添加摄像头。",
+    "calibrate": "请继续校准。",
+    "motion": "可以预览动作。",
+    "tracking": "正在追踪。",
+    "checkOutput": "请检查输出。",
+    "actionError": "操作失败，请检查设置。",
+    "cameras": "摄像头",
+    "vr-calibration": "校准",
+    "trackingCaption": "输出",
+    "showPreview": "查看预览",
+  },
+};
+
 startPage();
 
 function startPage() {
   const $ = id => document.getElementById(id);
   const state = { status: null, pairing: null, qrKey: null, qrUrl: null, qrRequest: null,
     boardUrl: null, boardRequest: null, boardLoaded: false, boardVersion: null, currentStep: "preview",
-    bodyMode: false, points: [], reachable: false, usbRows: [], timer: null, inviteTimer: null, poll: null, refreshRequested: false };
+    bodyMode: false, points: [], reachable: false, connectionChecked: false, usbRows: [], timer: null, inviteTimer: null, poll: null, refreshRequested: false };
   const steps = ["cameras", "vr-calibration", "tracking"];
   const titles = ["カメラを追加", "校正方法を選ぶ", "追跡"];
   const optionalSteps = ["welcome", "board", "calibration", "alignment"];
@@ -23,14 +131,27 @@ function startPage() {
     return result;
   };
   const disable = (control, unavailable) => { control.disabled = Boolean(control.dataset.busy) || unavailable; };
-  let messageText = "", demoPreviewMessage = "カメラやVR機器なしでデモの動きを確認できます。", steamVrPending = false;
+  let locale = copy.ja, actionFailed = false, demoPhase = "demoReady", steamVrPending = false;
+  const language = $("language");
+  language.addEventListener("change", () => {
+    locale = copy[language.value];
+    document.documentElement.lang = language.value;
+    document.title = locale.title;
+    for (const id of ["skip-preview", "demo-calibrate", "preview-details-label", "settings-label",
+      "privacy-label", "emergency", "hand-model-label", "hand-model-download"]) set(id, locale[id]);
+    for (const id of ["language", "next-action", "camera-chips", "preview", "preview-canvas"])
+      $(id).setAttribute("aria-label", locale[id]);
+    for (const id of ["settings-label", "privacy-label"]) $(id).setAttribute("lang", language.value);
+    $("output-controls").setAttribute("aria-label", locale.trackingCaption);
+    renderGuidance();
+  });
   const button = (caption, callback, danger = false) => {
     const result = node("button", caption, danger ? "danger" : ""); result.type = "button";
     result.addEventListener("click", () => action(result, callback)); return result;
   };
   function message(value, error = false) {
     set("action-message", value); $("action-message").classList.toggle("error", error);
-    messageText = error ? "操作に失敗しました。設定を確認してください。" : "";
+    actionFailed = error;
     renderGuidance();
   }
   async function response(path, method = "GET", body, signal, svg = false, binary = false) {
@@ -132,19 +253,22 @@ function startPage() {
     const status = state.reachable ? state.status : null, action = nextAction(status, state.pairing);
     if (status && list(state.pairing?.pending).length) action.step = "cameras";
     // The dashboard carries one short status; full guidance stays in setup.
-    action.message = !status ? "PCとの接続を確認してください。"
-      : status.output_enabled === false ? "停止中です。"
-      : list(state.pairing?.pending).length ? "スマホの番号を確認してください。"
-      : action.step === "cameras" ? (list(status.cameras).length ? "カメラを確認してください。" : "カメラを追加してください。")
-      : action.step === "vr-calibration" ? "校正を進めてください。"
-      : action.step === "preview" ? "動きを確認できます。"
-      : status.vmc?.sending || status.osc?.sending || status.steamvr?.sending ? "追跡中です。" : "出力を確認してください。";
-    action.caption = action.step === "cameras" ? "カメラ" : action.step === "vr-calibration" ? "校正" : action.step === "preview" ? "表示" : "出力";
-    if (messageText) action.message = messageText;
+    const guidance = actionFailed ? "actionError"
+      : !status ? (state.status || state.connectionChecked ? "disconnected" : "connecting")
+      : status.output_enabled === false ? "stopped"
+      : list(state.pairing?.pending).length ? "pairing"
+      : action.step === "cameras" ? (list(status.cameras).length ? "checkCamera" : "addCamera")
+      : action.step === "vr-calibration" ? "calibrate"
+      : action.step === "preview" ? "motion"
+      : status.vmc?.sending || status.osc?.sending || status.steamvr?.sending ? "tracking" : "checkOutput";
+    const caption = ["cameras", "vr-calibration"].includes(action.step) ? action.step
+      : action.step === "preview" ? "showPreview" : "trackingCaption";
     const demo = state.status?.demo === true;
     $("demo-calibrate").hidden = !demo;
     $("next-action-link").hidden = demo;
-    set("next-message", demo ? demoPreviewMessage : action.message); set("next-action-link", action.caption); $("next-action-link").href = "#" + action.step;
+    const nextMessage = locale[demo ? demoPhase : guidance];
+    if ($("next-message").textContent !== nextMessage) set("next-message", nextMessage);
+    set("next-action-link", locale[caption]); $("next-action-link").href = "#" + action.step;
     const details = stepDetails(status, state.pairing);
     set("step-reason", state.currentStep === "preview" ? (bodyCalibrated(status) ? "身体基準で追跡中。" : "VRなしでも2Dを確認できます。") : state.currentStep === "vr-calibration" && state.bodyMode ? bodyCalibrationInstruction(status?.body_calibration) : details[state.currentStep].reason);
     for (const [step, detail] of Object.entries(details)) {
@@ -662,17 +786,17 @@ function startPage() {
   });
   bind("usb-refresh", loadUsb);
   bind("demo-calibrate", async () => {
-    demoPreviewMessage = "デモのプレビューを準備しています…";
+    demoPhase = "demoStarting";
     renderGuidance();
     try {
       await request("/api/admin/demo/calibrate", "POST");
     } catch (error) {
-      demoPreviewMessage = "プレビューを開始できませんでした。もう一度お試しください。";
+      demoPhase = "demoFailed";
       throw error;
     }
     preview.refresh();
-    demoPreviewMessage = "3Dプレビューでデモの動きを確認できます。";
-    return demoPreviewMessage;
+    demoPhase = "demoRunning";
+    return locale[demoPhase];
   });
   bind("usb-download-retry", async () => {
     const result = await request("/api/admin/setup/download", "POST");
@@ -735,11 +859,11 @@ function startPage() {
         } else errors.push(result.status === "rejected" ? result.reason.message : "管理状態の応答形式が不正です。");
       }
       updateInvite();
-      state.reachable = errors.length === 0; renderGuidance();
+      state.connectionChecked = true; state.reachable = errors.length === 0; renderGuidance();
       set("connection", errors.length ? `更新失敗（表示は最終取得値）: ${errors.join(" / ")}` : `接続中 · v${text(state.status?.app_version)} · ${new Date().toLocaleTimeString("ja-JP")}`);
       $("connection").classList.toggle("error", errors.length > 0);
       $("connection").className = "chip " + (errors.length ? "bad" : "ok");
-    } catch (error) { state.reachable = false; renderGuidance(); set("connection", "更新失敗: " + error.message); $("connection").className = "chip bad"; }
+    } catch (error) { state.connectionChecked = true; state.reachable = false; renderGuidance(); set("connection", "更新失敗: " + error.message); $("connection").className = "chip bad"; }
     finally { if (state.poll === controller) state.poll = null; schedulePoll(state.refreshRequested ? 0 : Math.max(0, 1000 - (performance.now() - started))); }
   }
   document.addEventListener("visibilitychange", () => {

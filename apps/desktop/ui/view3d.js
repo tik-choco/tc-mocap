@@ -95,17 +95,42 @@ export function headAxes(data) {
 export function ageLabel(value) { return age(value) === null ? "—" : `${Math.round(value)} ms`; }
 
 /** Summary derives from visible evidence, never from zero-filled missing fields. */
-export function previewSummary(data, elapsed = 0) {
+const previewMessages = {
+  ja: {
+    noCamera: "カメラを追加して取得を開始してください。機材なしで試す: tc-mocap --demo で起動。",
+    uncalibrated: "未校正。2Dで検出を確認。",
+    waiting: "3D関節を待っています。カメラに全身が見えるか、下の2D表示を確認してください。",
+    running: "取得した姿勢を表示しています。",
+    stale: "更新が止まっています。",
+  },
+  en: {
+    noCamera: "Add a camera and start capture, or launch the camera-free demo.",
+    uncalibrated: "Waiting for 3D motion. 2D detections are available below.",
+    waiting: "Waiting for 3D joints. Check the 2D views below for full-body coverage.",
+    running: "Showing the tracked pose.",
+    stale: "Preview updates have stopped. ",
+  },
+  "zh-CN": {
+    noCamera: "请添加摄像头并开始采集，或启动无需摄像头的演示。",
+    uncalibrated: "正在等待 3D 动作。可在下方查看 2D 检测结果。",
+    waiting: "正在等待 3D 关节数据。请在下方的 2D 视图中确认全身可见。",
+    running: "正在显示追踪到的姿态。",
+    stale: "预览已停止更新。",
+  },
+};
+
+export function previewSummary(data, elapsed = 0, language = "ja") {
   const count = data.joints.filter(j => j.visible && j.position).length;
   const cameras = Math.max(data.cameras.length, data.views.length);
   const vr = Object.values(data.vr).some(Boolean);
   const ageMs = data.age_ms === null ? null : data.age_ms + Math.max(0, finite(elapsed) ? elapsed : 0);
   const stale = ageMs !== null && ageMs > 1000;
   const world = data.world === "vr" ? "VR空間" : data.world === "board_floor" ? "床ボード基準" : data.world === "body_floor" ? "人体基準（実験的）" : data.world === "provisional" ? "仮の空間" : "未校正";
-  const message = !cameras ? "カメラを追加して取得を開始してください。機材なしで試す: tc-mocap --demo で起動。"
-    : data.world === "none" ? "未校正。2Dで検出を確認。"
-      : !count ? "3D関節を待っています。カメラに全身が見えるか、下の2D表示を確認してください。" : "取得した姿勢を表示しています。";
-  return { count, cameras, vr, world, stale, message: stale ? `更新が止まっています。${message}` : message,
+  const messages = previewMessages[language] ?? previewMessages.ja;
+  const message = !cameras ? messages.noCamera
+    : data.world === "none" ? messages.uncalibrated
+      : !count ? messages.waiting : messages.running;
+  return { count, cameras, vr, world, stale, message: stale ? messages.stale + message : message,
     text: `3D関節 ${count}/25 · カメラ ${cameras}台 · VR入力 ${vr ? "あり" : "なし"} · ${world} · データ経過 ${ageLabel(ageMs)}${data.provisional ? " · 仮表示（2Dから推定・奥行きは目安）" : ""}` };
 }
 

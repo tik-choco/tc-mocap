@@ -22,7 +22,7 @@ test("stop stays visible and privacy limits are collected in the collapsed foote
   assert.match(cameras, /招待QRは他人に共有しない/);
   assert.match(body.split("<details>")[0], /周囲の安全を確保/);
   assert.match(vr, /周囲の安全を確保/);
-  assert.match(footer, /<details><summary>プライバシー<\/summary>/);
+  assert.match(footer, /<details lang="ja"><summary id="privacy-label">プライバシー<\/summary>/);
   assert.match(footer, /公開Nostrリレー/);
   assert.match(footer, /VRChat側で扱われ/);
   assert.match(footer, /外部監査と実機精度は未検証/);
@@ -54,7 +54,7 @@ export function pageHarness({ holdStatus = false, statusError = null, holdQr = f
     return [m[2], element];
   }));
   for (const element of elements.values()) if (element.tagName === "form") element.submit = element.id === "alignment-form" ? elements.get("contact-start") : new Element("button");
-  const document = new Element(); document.hidden = false;
+  const document = new Element(); document.hidden = false; document.documentElement = { lang: "ja" };
   document.getElementById = id => elements.get(id); document.createElement = tag => new Element(tag);
   const requests = [], timers = new Map(), frames = new Map(), revoked = [], blobs = [], formValues = new Map();
   let timerId = 0, inviteNumber = 0, resolveQr, resolveHeld, clockOffset = 0;
@@ -403,6 +403,31 @@ test("demo motion starts from the initial screen using the guarded calibration P
   assert.equal(request.options.method, "POST"); assert.equal(request.options.headers["X-Mocap-Admin"], "1"); assert.equal(request.options.body, undefined);
   assert.match(page.elements.get("next-message").textContent, /3Dプレビューでデモの動き/);
   assert.equal(page.elements.get("settings").open, undefined);
+});
+
+test("changing language updates the demo controls and current status without restarting", async () => {
+  const page = pageHarness({ holdPath: "/api/admin/demo/calibrate" });
+  const selector = page.elements.get("language");
+  const start = page.elements.get("demo-calibrate"), status = page.elements.get("next-message");
+  page.status.demo = true; await page.poll();
+  selector.value = "en"; await selector.emit("change");
+  assert.equal(page.document.documentElement.lang, "en");
+  assert.equal(start.textContent, "Start motion preview");
+  assert.match(status.textContent, /without a camera/);
+  const starting = start.emit("click");
+  assert.match(status.textContent, /Preparing motion preview/);
+  selector.value = "zh-CN"; await selector.emit("change");
+  assert.equal(page.document.documentElement.lang, "zh-CN");
+  assert.equal(start.textContent, "启动动作预览");
+  assert.match(status.textContent, /正在准备动作预览/);
+  page.releaseHeld(); await starting;
+  assert.match(status.textContent, /动作预览已启动/);
+  selector.value = "en"; await selector.emit("change");
+  assert.match(status.textContent, /Watch the skeleton move/);
+  selector.value = "ja"; await selector.emit("change");
+  assert.equal(page.document.documentElement.lang, "ja");
+  assert.match(status.textContent, /3Dプレビューでデモの動き/);
+  assert.equal(page.requests.filter(request => request.path === "/api/admin/demo/calibrate").length, 1);
 });
 
 test("a failed motion preview can be retried from the demo banner", async () => {

@@ -156,3 +156,17 @@ test("quaternion xyzw and optical +Z frusta transform in camera-to-world directi
   const inverted = frustum({ ...camera, rotation: [0, 0, 1, 0] }, 1); near(inverted[0][0], 2); near(inverted[0][1], 3);
   for (const invalid of [null, {}, { ...camera, fov_deg: {} }, { ...camera, fov_deg: [NaN, 90] }, { ...camera, rotation: null }]) assert.deepEqual(frustum(invalid), []);
 });
+
+
+test("preview state follows the selected language for waiting and tracked poses", () => {
+  const waiting = normalizePreview(previewFixture({ world: "none" }));
+  const running = normalizePreview(previewFixture({ world: "vr" }));
+  for (const [language, pending, active] of [
+    ["ja", /未校正/, /取得した姿勢/],
+    ["en", /Waiting for 3D motion/, /Showing the tracked pose/],
+    ["zh-CN", /正在等待 3D 动作/, /正在显示追踪到的姿态/],
+  ]) {
+    assert.match(previewSummary(waiting, 0, language).message, pending);
+    assert.match(previewSummary(running, 0, language).message, active);
+  }
+});

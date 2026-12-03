@@ -10,17 +10,23 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#preview">プレビューへ</a>
-  <header class="status-bar"><h1>tc-mocap</h1></header>
+  <a id="skip-preview" class="skip-link" href="#preview">プレビューへ</a>
+  <header class="status-bar"><h1>tc-mocap</h1>
+    <select id="language" aria-label="言語">
+      <option value="ja" lang="ja">日本語</option>
+      <option value="en" lang="en">English</option>
+      <option value="zh-CN" lang="zh-CN">简体中文</option>
+    </select>
+  </header>
   <main>
     <aside id="next-action" aria-label="次にやること"><p id="next-message" role="status">接続を確認しています。</p><a id="next-action-link" class="primary" href="#cameras">確認</a><button id="demo-calibrate" class="primary" type="button" hidden>動きのプレビューを開始</button></aside>
     <div id="camera-chips" class="camera-chips" role="group" aria-label="カメラ"></div>
-    <div id="hand-model-chip" class="model-chip" hidden><span>指モデル未取得</span><button id="hand-model-download" type="button">取得</button></div>
+    <div id="hand-model-chip" class="model-chip" hidden><span id="hand-model-label">指モデル未取得</span><button id="hand-model-download" type="button">取得</button></div>
     <section id="preview" aria-label="3Dプレビュー">
       <canvas id="preview-canvas" width="960" height="480" tabindex="0" role="img" aria-label="3D骨格・カメラ配置のプレビュー。矢印キーで回転、プラスとマイナスで拡大縮小、Homeでリセット" aria-describedby="preview-help preview-legend"></canvas>
       <div id="avatar-view" hidden><div id="avatar-waiting" class="avatar-waiting sr-only">動きのデータを待っています — 待機姿勢で表示中</div></div>
-      <details id="preview-details"><summary>詳細</summary>
-      <p id="preview-summary" class="preview-summary">3D関節 0/25 · カメラ 0台 · VR入力 なし · 未校正 · データ経過 —</p>
+      <details id="preview-details"><summary id="preview-details-label">詳細</summary>
+      <p id="preview-summary" lang="ja" class="preview-summary">3D関節 0/25 · カメラ 0台 · VR入力 なし · 未校正 · データ経過 —</p>
       <p id="preview-state" class="notice" role="status">プレビューを取得中…</p>
       <div class="actions"><a id="preview-add-camera" href="#cameras">カメラを追加</a><a id="preview-calibration-link" href="#vr-calibration" hidden>校正の手順へ</a></div>
       <article class="device-card" aria-label="VRMアバター">
@@ -58,12 +64,12 @@
       <p id="preview-views-empty">カメラの観測を待っています。</p><div id="preview-views" class="preview-views"></div>
       </details>
     </section>
-    <div class="output-controls" role="group" aria-label="出力">
+    <div id="output-controls" class="output-controls" role="group" aria-label="出力">
       <button id="vmc-quick" type="button" aria-pressed="false">VMC</button>
       <button id="osc-toggle" type="button" aria-pressed="false">VRChat</button>
       <button id="emergency" class="danger" type="button">緊急停止</button>
     </div>
-    <details id="settings"><summary>設定</summary>
+    <details id="settings" lang="ja"><summary id="settings-label">設定</summary>
   <nav aria-label="セットアップの手順">
     <a id="nav-cameras" href="#cameras">① カメラを追加 <span id="badge-cameras" class="badge neutral">未着手</span></a>
     <a id="nav-vr-calibration" href="#vr-calibration">② 校正方法を選ぶ <span id="badge-vr-calibration" class="badge neutral">未着手</span></a>
@@ -231,7 +237,7 @@ p4 0.2 0.2 0</textarea></label>
     </details>
   </main>
   <footer>
-    <details><summary>プライバシー</summary>
+    <details lang="ja"><summary id="privacy-label">プライバシー</summary>
       <p>映像は各端末内で処理し、スマホの関節・校正点は認証済みPCへ暗号化送信。録画・音声取得はありません。VRMはこのPCに保存します。</p>
       <p>スマホとの接続準備だけ公開Nostrリレーを経由します（内容は暗号化。時刻・サイズ・接続元のグローバルIPはリレーに見えます）。映像・関節はリレーへ送りません。VRChatへ送った姿勢はVRChat側で扱われます。通信の外部監査と実機精度は未検証です。</p>
       <p>身体校正は身長から尺度を推定し、2台では整合性のみ確認します。頭の整列情報はVRChatへ送りません。</p>
