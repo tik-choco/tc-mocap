@@ -1,3 +1,4 @@
+import { copy, type CopyKey, type Language } from '../ui/copy';
 import { validateBoard } from './detector';
 import type { BoardSpec, CalibrationFeedback } from '../gen/mocap/v1/mocap_pb';
 
@@ -45,13 +46,14 @@ export class CalibrationEngine {
   }
 }
 
-const hints: Record<string, string> = {
-  TiltMore: 'ボードを少し傾けてください', MoveToEdges: 'ボードを画面の端へ動かしてください',
-  MoveCloser: 'ボードを少し近づけてください', MoveFarther: 'ボードを少し離してください',
-  HoldStill: 'ボードを静止させてください', ShowBoard: 'ボード全体をカメラに見せてください',
-  MoreViews: '位置と傾きを変えてください', Done: '校正が完了しました',
+const hints: Record<string, CopyKey> = {
+  TiltMore: 'tilt', MoveToEdges: 'edges',
+  MoveCloser: 'closer', MoveFarther: 'farther',
+  HoldStill: 'holdStill', ShowBoard: 'showBoard',
+  MoreViews: 'moreViews', Done: 'calibrationDone',
 };
-const stages: Record<string, string> = { intrinsics: '内部校正', world: '配置校正', fitting: '計算中', done: '完了', failed: '失敗' };
-export function feedbackText(feedback: CalibrationFeedback): string {
-  return `${stages[feedback.stage] ?? '校正中'} / カバー率 ${Math.round(Math.max(0, Math.min(1, feedback.coverage || 0)) * 100)}% — ${hints[feedback.hint] ?? 'PCの案内に従ってボードを動かしてください'}`;
+const stages: Record<string, CopyKey> = { intrinsics: 'intrinsics', world: 'world', fitting: 'fitting', done: 'done', failed: 'failed' };
+export function feedbackText(feedback: CalibrationFeedback, language: Language = 'ja'): string {
+  const coverage = Math.round(Math.max(0, Math.min(1, feedback.coverage || 0)) * 100);
+  return `${copy[stages[feedback.stage] ?? 'calibrating'][language]} / ${copy.coverage[language]} ${coverage}% — ${copy[hints[feedback.hint] ?? 'moveBoard'][language]}`;
 }

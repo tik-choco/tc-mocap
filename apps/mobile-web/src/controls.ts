@@ -1,3 +1,4 @@
+import { copy } from './ui/copy';
 /** Optional image-capture controls absent from some browser DOM declarations. */
 export interface CameraSettings extends MediaTrackSettings {
   focusMode?: string;
@@ -51,7 +52,7 @@ export function cameraLocks(settings: CameraSettings) {
 /** Human-readable limitations for controls that could not be confirmed fixed. */
 export function controlConstraints(settings: CameraSettings): string[] {
   const locks = cameraLocks(settings);
-  return [!locks.focusLocked ? 'フォーカス固定不可' : '',
-    !locks.exposureLocked ? '露出固定不可' : '',
-    !locks.whiteBalanceLocked ? 'ホワイトバランス固定不可' : ''].filter(Boolean);
+  return [!locks.focusLocked ? copy.noFocusLock.ja : '',
+    !locks.exposureLocked ? copy.noExposureLock.ja : '',
+    !locks.whiteBalanceLocked ? copy.noWhiteBalanceLock.ja : ''].filter(Boolean);
 }

@@ -1,3 +1,4 @@
+import { copy } from '../ui/copy';
 import { create } from '@bufbuild/protobuf';
 import { CapabilitiesSchema, HelloSchema, ProcessingMode, TimeSyncSchema, type Envelope,
   type CalibrationControl, type CalibrationFeedback } from '../gen/mocap/v1/mocap_pb';
@@ -11,6 +12,15 @@ import { MODEL_ID } from '../inference/model';
 import { decode, encode, envelope } from './wire';
 
 /** Protobuf over a PSK-authenticated DTLS channel; no LAN socket or HTTP. */
+const closeMessages = {
+  normal: copy.linkClosed.ja,
+  protocol: copy.linkProtocol.ja,
+  authentication: copy.linkAuthentication.ja,
+  expired: copy.linkExpired.ja,
+  revoked: copy.linkRevoked.ja,
+  rejected: copy.linkRejected.ja,
+};
+
 export class DeviceClient {
   private transport: MistTransport;
   private link?: DeviceLink;
@@ -33,7 +43,7 @@ export class DeviceClient {
     private calibration: (control: CalibrationControl) => void = () => {},
     private feedback: (feedback: CalibrationFeedback) => void = () => {}) {
     const route = invite ?? identity.resume;
-    if (!route) throw new Error('未ペアリング');
+    if (!route) throw new Error(copy.unpaired.ja);
     this.transport = new MistTransport(route.room, route.pcPeerId,
       text => this.status(text, false), () => this.enqueue(() => this.handshake()),
       (bytes, t2) => this.enqueue(async () => {
@@ -48,14 +58,14 @@ export class DeviceClient {
   private now(): number { return Math.floor(Date.now() / 1000); }
   get ready(): boolean { return !this.stopped && this.accepted; }
   private enqueue(work: () => Promise<void>, finished: () => void = () => {}): void {
-    if (this.queued >= 64) { finished(); this.fail('受信キュー上限'); return; }
+    if (this.queued >= 64) { finished(); this.fail(copy.queueLimit.ja); return; }
     ++this.queued;
     const generation = this.generation;
     this.operations = this.operations.then(async () => { if (!this.stopped && generation === this.generation) await work(); })
       .catch(error => {
         if (generation !== this.generation) return;
         if (error instanceof Error && error.message === 'expired' && this.accepted && this.identity.resume) this.transport.reconnect();
-        else this.fail('認証またはプロトコルエラー');
+        else this.fail(copy.authError.ja);
       })
       .finally(() => { --this.queued; finished(); });
   }
@@ -87,7 +97,7 @@ export class DeviceClient {
     for (const action of actions) {
       if (this.stopped || generation !== this.generation) return;
       if (action.type === 'Send') { if (!this.transport.send(action.delivery, action.bytes)) throw new Error('transport'); }
-      else if (action.type === 'PairingPending') { this.status('ペアリング中', false); this.pairing(action.sas); }
+      else if (action.type === 'PairingPending') { this.status(copy.pairing.ja, false); this.pairing(action.sas); }
       else if (action.type === 'Accepted') {
         this.identity = { keys: this.identity.keys, resume: action.resume };
         await identityStore('write', this.identity);
@@ -100,7 +110,7 @@ export class DeviceClient {
           minProtocolVersion: 1, maxProtocolVersion: 1, deviceId: BigInt(action.deviceId),
           sessionId: this.sessionId, mode: ProcessingMode.KEYPOINTS_ONLY, appVersion: '0.1.0',
         }) }));
-        this.sendCapabilities(); this.status('接続済み（暗号化）', true); this.onReady();
+        this.sendCapabilities(); this.status(copy.encrypted.ja, true); this.onReady();
       } else if (action.type === 'SignalingSecretRotated') {
         this.accepted = false; this.latest = undefined; this.sending = false;
         this.onGoodbye();
@@ -109,7 +119,7 @@ export class DeviceClient {
         catch {
           // A disconnect may have changed generation while storage was pending.
           // Stop explicitly so its retry cannot resume using the old secret.
-          if (!this.stopped) this.fail('接続情報を保存できません');
+          if (!this.stopped) this.fail(copy.saveConnectionFailed.ja);
           return;
         }
         this.identity = identity;
@@ -119,7 +129,7 @@ export class DeviceClient {
         return;
       } else if (action.type === 'Deliver') this.receive(decode(action.plaintext), receivedAt);
       else if (action.reason === 'expired' && this.accepted && this.identity.resume) this.transport.reconnect();
-      else this.fail(action.reason);
+      else this.fail(closeMessages[action.reason]);
     }
   }
 
@@ -130,7 +140,7 @@ export class DeviceClient {
     }) }));
     else if (message.body.case === 'calibrationControl') this.calibration(message.body.value);
     else if (message.body.case === 'calibrationFeedback') this.feedback(message.body.value);
-    else if (message.body.case === 'goodbye') { this.close(); this.status('PCから停止されました', false); }
+    else if (message.body.case === 'goodbye') { this.close(); this.status(copy.stoppedByPc.ja, false); }
     else throw new Error('Unexpected PC message');
   }
 
@@ -158,7 +168,7 @@ export class DeviceClient {
       this.latest = bytes;
       if (!this.sending) { this.sending = true; this.enqueue(() => this.drain()); }
     } else {
-      if (this.controls >= 32) { this.fail('制御キュー上限'); return false; }
+      if (this.controls >= 32) { this.fail(copy.controlQueueLimit.ja); return false; }
       ++this.controls;
       const link = this.link;
       const generation = this.generation;
@@ -183,7 +193,7 @@ export class DeviceClient {
       if (this.latest && this.ready) { this.sending = true; this.enqueue(() => this.drain()); }
     }
   }
-  private fail(reason: string): void { this.close(); this.status(`失敗: ${reason}`, false); }
+  private fail(reason: string): void { this.close(); this.status(`${copy.failurePrefix.ja}${reason}`, false); }
 
   close(): void {
     this.stopped = true; ++this.generation; this.accepted = false; this.latest = undefined; this.sending = false;

@@ -1,3 +1,4 @@
+import { copy } from '../ui/copy';
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
 import { infer, loadModel, type InferenceResult } from './model';
 
@@ -20,7 +21,7 @@ export class InferenceEngine {
       try {
         this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
         const reply = await this.request({ type: 'init', base: new URL('./', document.baseURI).href }, [], 30_000);
-        this.warning(`端末内推論: Worker / ${reply.delegate ?? 'CPU'}`);
+        this.warning(`${copy.workerInference.ja}${reply.delegate ?? 'CPU'}`);
         return;
       } catch { this.worker?.terminate(); this.worker = undefined; }
     }
@@ -33,7 +34,7 @@ export class InferenceEngine {
     if (this.closed) { loaded.model.close(); throw new Error('Inference stopped'); }
     this.model = loaded.model;
     this.mainThread = true;
-    this.warning(`Worker転送非対応: メインスレッドで最大5fps / ${loaded.delegate}。操作が遅くなる場合があります。`);
+    this.warning(`${copy.workerUnsupported.ja}${loaded.delegate}${copy.workerSlow.ja}`);
   }
 
   private request(message: object, transfers: Transferable[], timeoutMs = 8000): Promise<{ result?: InferenceResult; delegate?: string }> {
@@ -82,7 +83,7 @@ export class InferenceEngine {
   }
 
   private handWarning(unavailable: boolean): void {
-    if (unavailable && !this.warnedHands) this.warning('指検出を利用できません。身体の撮影は続けます。');
+    if (unavailable && !this.warnedHands) this.warning(copy.handsWarning.ja);
     this.warnedHands = unavailable;
   }
 

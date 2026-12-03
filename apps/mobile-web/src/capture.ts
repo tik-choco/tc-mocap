@@ -1,3 +1,4 @@
+import { copy } from './ui/copy';
 import { create } from '@bufbuild/protobuf';
 import { Affine2DSchema, CameraDescriptorSchema, HealthSchema, Pose2DFrameSchema, CalibrationObservationSchema, BoardCornerSchema, type CalibrationControl, type CameraDescriptor } from './gen/mocap/v1/mocap_pb';
 import { CalibrationEngine } from './calibration/engine';
@@ -58,11 +59,11 @@ export class Capture {
       validateBoard(control.board);
       const state: NonNullable<Capture['calibration']> = { control, engine: new CalibrationEngine(), ready: false, lastFrame: -Infinity };
       this.calibration = state;
-      this.report('ボード検出を準備中');
+      this.report(copy.boardPreparing.ja);
       void state.engine.initialize().then(() => {
         if (this.calibration === state) { state.ready = true; this.report(''); }
-      }).catch(() => { if (this.calibration === state) this.stop('校正検出器を起動できません。'); });
-    } catch { this.stop('校正指示が不正です。'); }
+      }).catch(() => { if (this.calibration === state) this.stop(copy.boardDetectorFailed.ja); });
+    } catch { this.stop(copy.invalidCalibration.ja); }
   }
 
   private endCalibration(): void { this.calibration?.engine.close(); this.calibration = undefined; }
@@ -76,13 +77,13 @@ export class Capture {
   constructor(private video: HTMLVideoElement, private client: DeviceClient,
     private update: (status: CaptureStatus) => void, private warning: (text: string) => void,
     private display: (frame: DisplayFrame) => void = () => {}) {
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop('画面が非表示になったため停止しました。'); });
-    window.addEventListener('pagehide', () => this.stop('ページを閉じました。'));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(copy.pageHidden.ja); });
+    window.addEventListener('pagehide', () => this.stop(copy.pageClosed.ja));
   }
 
   /** Explicit user start; never request audio or infer requested settings as actual. */
   async start(): Promise<void> {
-    this.stop('撮影準備中');
+    this.stop(copy.capturePreparing.ja);
     if (!this.client.ready) throw new Error('PCへの認証済み接続が必要です。');
     if (document.hidden) throw new Error('画面を表示してから開始してください。');
     const generation = ++this.generation;
@@ -95,17 +96,17 @@ export class Capture {
       this.stream = stream;
       this.track = stream.getVideoTracks()[0];
       if (!this.track) throw new Error('カメラ映像がありません。');
-      this.track.addEventListener('mute', () => this.stop('カメラ映像が中断されました。'), { once: true });
-      this.track.addEventListener('ended', () => this.stop('カメラが終了しました。'), { once: true });
+      this.track.addEventListener('mute', () => this.stop(copy.cameraInterrupted.ja), { once: true });
+      this.track.addEventListener('ended', () => this.stop(copy.cameraEnded.ja), { once: true });
       await stabilizeCamera(this.track);
       if (generation !== this.generation) return;
       this.active = true;
-      this.report('カメラと端末内推論を準備中');
+      this.report(copy.cameraPreparing.ja);
       this.video.srcObject = stream;
       await this.video.play();
       if (generation !== this.generation) return;
       this.refreshDescriptor(true);
-      this.report('端末内推論を準備中');
+      this.report(copy.inferencePreparing.ja);
       const engine = this.engine = new InferenceEngine(this.warning);
       await engine.initialize();
       if (generation !== this.generation) { engine.close(); return; }
@@ -120,19 +121,19 @@ export class Capture {
       this.report('');
       this.schedule(generation);
       this.watchdog = setInterval(() => {
-        if (performance.now() - this.lastFrame > 2500) this.stop('フレーム停止を検出しました。');
+        if (performance.now() - this.lastFrame > 2500) this.stop(copy.frameStopped.ja);
         else this.sendHealth();
       }, 1000);
       if ('wakeLock' in navigator) {
         try {
           const lock = await navigator.wakeLock.request('screen');
           if (generation !== this.generation) await lock.release(); else this.wakeLock = lock;
-        } catch { this.warning('画面点灯の維持は利用できません。画面ロックや背景での撮影は保証されません。'); }
+        } catch { this.warning(copy.wakeLockUnavailable.ja); }
       }
     } catch {
-      if (generation === this.generation) this.stop('撮影を開始できません。カメラ権限・ローカルモデル・WASMを確認してください。');
+      if (generation === this.generation) this.stop(copy.captureFailed.ja);
       stream?.getTracks().forEach(track => track.stop());
-      throw new Error('撮影を開始できません。カメラ権限・ローカルモデル・WASMを確認してください。');
+      throw new Error(copy.captureFailed.ja);
     }
   }
 
@@ -263,14 +264,14 @@ export class Capture {
       } catch { /* Display failure must not interrupt observation output. */ }
       this.inferenceCount++;
       this.consecutiveErrors = 0;
-      this.report(this.handsEnabled && result.handsUnavailable ? '指検出は利用不可。身体の撮影は続けます。' : '', result.inferenceUs / 1000);
+      this.report(this.handsEnabled && result.handsUnavailable ? copy.handsUnavailable.ja : '', result.inferenceUs / 1000);
     } catch {
       if (calibrationAttempt && this.calibration !== calibrationAttempt) return;
       this.drop();
       if (generation === this.generation) {
         this.consecutiveErrors++;
-        if (this.engine?.mainThread && this.consecutiveErrors < 3) this.warning('推論経路を再確認しています。連続失敗時は停止して再開してください。');
-        else this.stop('推論エラーのため停止しました。');
+        if (this.engine?.mainThread && this.consecutiveErrors < 3) this.warning(copy.inferenceRetry.ja);
+        else this.stop(copy.inferenceFailed.ja);
       }
     }
   }
@@ -300,7 +301,7 @@ export class Capture {
   }
 
   /** Stop transmission first, then release every track and inference resource. */
-  stop(reason = '撮影停止中'): void {
+  stop(reason = copy.stopped.ja): void {
     this.active = false;
     this.endCalibration();
     this.generation++;

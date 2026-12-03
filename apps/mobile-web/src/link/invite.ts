@@ -1,3 +1,4 @@
+import { copy } from '../ui/copy';
 import { base64url, deriveSignaling, deviceId, importPublicKey, unbase64url } from './crypto';
 
 export interface Invite {
@@ -84,7 +85,7 @@ export async function makeResumeRecord(invite: Pick<Invite, 'room' | 'signalingS
 export async function parseResumeRecord(value: unknown, devicePublicKey: Uint8Array): Promise<ResumeRecord> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid_resume');
   const record = value as Record<string, unknown>;
-  if (record.version === 1) throw new Error('再ペアリングが必要です');
+  if (record.version === 1) throw new Error(copy.pairAgain.ja);
   if (Object.keys(record).sort().join(',') !== 'deviceId,pcPeerId,pcPublicKey,room,signalingSecret,version' || record.version !== 2) throw new Error('invalid_resume');
   if ((await deriveSignaling(unbase64url(record.signalingSecret, 32))).room !== record.room) throw new Error('invalid_resume');
   validatePeerId(record.pcPeerId);
