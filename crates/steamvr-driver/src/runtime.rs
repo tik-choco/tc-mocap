@@ -197,6 +197,7 @@ impl Runtime {
         })
     }
 
+    #[cfg(all(windows, target_env = "msvc"))]
     pub(crate) fn snapshot(&self) -> [TrackerSample; TRACKERS.len()] {
         self.trackers
             .lock()
