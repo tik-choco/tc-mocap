@@ -511,7 +511,9 @@ function startPage() {
       row.root.setAttribute("aria-label", `${text(camera.label)}: ${label(camera.state)}`);
     });
     views.get("camera-chips").empty.hidden = true;
-    $("hand-model-chip").hidden = !["missing", "download_failed"].includes(status.setup?.hand_model);
+    $("hand-model-chip").hidden = status.demo === true
+      || (status.setup?.auto_download_models === false && cameras.length === 0)
+      || !["missing", "download_failed"].includes(status.setup?.hand_model);
     set("output-state", status.output_enabled === true ? "出力: 有効" : status.output_enabled === false ? "出力: 停止中" : "出力: —");
     $("output-state").className = "chip " + ((osc.sending || status.vmc?.sending) && status.output_enabled ? "ok" : "warn");
     set("pwa-url", "スマホで開くページ: " + text(status.link?.pwa_url?.split("#")[0]));
