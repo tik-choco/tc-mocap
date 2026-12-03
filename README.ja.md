@@ -6,7 +6,7 @@ USBカメラとスマートフォンのブラウザで人体関節を推定し�
 > **状態: 実験段階。実機の受け入れ試験は未検証です。**
 > 自動テストは合成データ・ローカル接続・モックを使います。実カメラ、スマートフォン、公開Nostrリレー、LAN WebRTC、VRChatと併用したGPU性能、Quest、VRChat互換性は未検証です。合成評価を実機の精度・遅延の保証とはしません。
 
-[English README](README.md)
+[English README](README.md) · [简体中文 README](README.zh.md)
 
 ## 出力
 
