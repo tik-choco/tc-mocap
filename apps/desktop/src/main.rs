@@ -54,6 +54,8 @@ fn open_browser(url: &str) {
     #[cfg(not(windows))]
     let result = std::process::Command::new("xdg-open").arg(url).spawn();
     if result.is_err() {
-        tracing::warn!("admin browser unavailable");
+        eprintln!(
+            "Could not open the browser automatically. Open {url} in your browser to continue setup."
+        );
     }
 }
