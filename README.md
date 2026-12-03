@@ -9,7 +9,7 @@ trackers and sends them to VRChat over OSC.
 > Nostr relays, LAN WebRTC, GPU performance with VRChat, Quest and VRChat compatibility need
 > testing. Synthetic results are not accuracy or latency claims.
 
-[日本語 README](README.ja.md)
+[日本語 README](README.ja.md) · [简体中文 README](README.zh.md)
 
 ## Output
 
