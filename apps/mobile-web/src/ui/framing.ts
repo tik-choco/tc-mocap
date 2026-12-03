@@ -1,3 +1,4 @@
+import { copy } from './copy';
 /** Display-only semantic joints in unmirrored source-image pixels. */
 export interface DisplayPoint { joint: number; u: number; v: number; score: number }
 export interface DisplayFrame { points: readonly DisplayPoint[]; details?: readonly DisplayPoint[]; width: number; height: number; mirrored: boolean }
@@ -14,10 +15,10 @@ export function visible(point: DisplayPoint, frame: DisplayFrame): boolean {
 /** Local framing guidance; this does not measure tracking accuracy. */
 export function framing(frame: DisplayFrame): string {
   const seen = new Set(frame.points.filter(point => visible(point, frame)).map(point => point.joint));
-  if (![5, 6, 11, 12].some(joint => seen.has(joint))) return '人物が見つかりません';
-  if (![15, 16, 19, 22, 23, 24].every(joint => seen.has(joint))) return '足が映っていません。カメラを離すか下に向けてください';
-  if (![5, 6, 9, 10, 11, 12].every(joint => seen.has(joint))) return '全身を画面に入れてください';
-  return '全身が映っています';
+  if (![5, 6, 11, 12].some(joint => seen.has(joint))) return copy.noPerson.ja;
+  if (![15, 16, 19, 22, 23, 24].every(joint => seen.has(joint))) return copy.feetMissing.ja;
+  if (![5, 6, 9, 10, 11, 12].every(joint => seen.has(joint))) return copy.fullBodyNeeded.ja;
+  return copy.fullBodyVisible.ja;
 }
 
 const bones = [[5, 6], [5, 7], [7, 9], [6, 8], [8, 10], [5, 11], [6, 12], [11, 12],

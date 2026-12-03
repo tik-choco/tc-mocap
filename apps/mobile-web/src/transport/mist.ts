@@ -1,3 +1,4 @@
+import { copy } from '../ui/copy';
 import init, { Delivery as MistDelivery, MistEvent, get_config, init_with_config, join_room,
   leave_room_async, register_event_callback, send_message_in_room } from '@tik-choco/mistlib';
 import wasmUrl from '@tik-choco/mistlib/mistlib_wasm_bg.wasm?url';
@@ -58,9 +59,9 @@ export class MistTransport {
   async start(): Promise<void> {
     this.stopped = false;
     const generation = ++this.generation;
-    this.status('シグナリング接続中');
+    this.status(copy.signaling.ja);
     try {
-      if (!this.secret) throw new Error('再ペアリングが必要です');
+      if (!this.secret) throw new Error(copy.pairAgain.ja);
       const { room, psk } = await deriveSignaling(this.secret);
       if (room !== this.room) throw new Error('経路が不正です');
       await this.teardown;
@@ -71,7 +72,7 @@ export class MistTransport {
       verifyConfig(get_config());
       register_event_callback((type: number, from: string, payload: unknown, room: string) => {
         if (this.stopped || generation !== this.generation || room !== this.room) return;
-        if (type === MistEvent.RoomJoined) { this.status('PCを探しています'); return; }
+        if (type === MistEvent.RoomJoined) { this.status(copy.lookingForPc.ja); return; }
         if (type === MistEvent.RoomJoinFailed || type === MistEvent.RoomLeft) { this.retry(); return; }
         if (from !== this.pcPeerId) return;
         if (type === MistEvent.PeerConnected && !this.connected) {
@@ -87,7 +88,7 @@ export class MistTransport {
     } catch {
       if (generation !== this.generation || this.stopped) return;
       if (this.teardownFailed) {
-        this.stop(); this.disconnected(); this.status('失敗: 接続を安全に切り替えられません。ページを開き直してください');
+        this.stop(); this.disconnected(); this.status(copy.unsafeSwitch.ja);
       } else this.retry();
     }
   }
@@ -112,7 +113,7 @@ export class MistTransport {
     clearTimeout(this.timer); clearTimeout(this.flush); this.flush = undefined;
     ++this.generation;
     this.leave(); this.disconnected();
-    this.status('失敗: PCへ接続できません。同じLANで再試行中');
+    this.status(copy.pcRetry.ja);
     this.timer = setTimeout(() => { void this.start(); }, Math.min(30_000, 500 * 2 ** Math.min(this.attempts++, 6)));
   }
 

@@ -4,6 +4,8 @@
 body { margin: 0; }
 main { max-width: 42rem; margin: auto; padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
 h1 { font-size: 1.35rem; margin: 1rem 0; }
+.language-control { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.language-control select { min-height: 2.75rem; font: inherit; }
 h2 { font-size: 1.65rem; margin: 0 0 .6rem; }
 p { line-height: 1.65; overflow-wrap: anywhere; }
 #banner { position: sticky; top: env(safe-area-inset-top); z-index: 3; background: #153c36; color: #fff; padding: .85rem; border-radius: .6rem; font-weight: 700; margin: 0 0 1rem; }

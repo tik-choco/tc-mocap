@@ -29,6 +29,7 @@ class Element {
   content: string | undefined;
   get textContent() { return this.content ?? ''; }
   set textContent(value: string) { this.content = value; }
+  value = '';
   hidden = false; disabled = false; checked = false;
   private html = '';
   get innerHTML() { return this.html; }
@@ -53,12 +54,12 @@ const element = (id: string) => elements.get(id)!;
 const status = (extra: Partial<CaptureStatus> = {}): CaptureStatus => ({ active: false, calibrating: false, width: 1000, height: 500, fps: 30, inferenceMs: 1, reason: '', constraints: [], ...extra });
 beforeEach(async () => {
   vi.resetModules(); vi.useFakeTimers(); vi.clearAllMocks();
-  elements = new Map(['app', 'primary', 'banner', 'title', 'guidance', 'error', 'confirmation', 'calibration', 'preview-area', 'preview', 'skeleton', 'framing', 'connection', 'step-1', 'step-2', 'step-3', 'destination', 'metrics', 'constraints', 'warning', 'qr-help', 'forget', 'hands-enabled'].map(id => [id, new Element()]));
+  elements = new Map(['page-title', 'language-label', 'language', 'details', 'steps', 'destination-label', 'hands-label', 'camera-limits', 'privacy', 'relay', 'vrchat', 'framing-limit', 'app', 'primary', 'banner', 'title', 'guidance', 'error', 'confirmation', 'calibration', 'preview-area', 'preview', 'skeleton', 'framing', 'connection', 'step-1', 'step-2', 'step-3', 'destination', 'metrics', 'constraints', 'warning', 'qr-help', 'forget', 'hands-enabled'].map(id => [id, new Element()]));
   mocks.status = undefined as unknown as typeof mocks.status;
   mocks.store.mockResolvedValue({ keys: { publicKey: {} }, resume: {} });
   mocks.start.mockResolvedValue(undefined);
   mocks.stop.mockImplementation(() => mocks.update(status()));
-  vi.stubGlobal('document', { querySelector: () => element('app'), getElementById: (id: string) => element(id) });
+  vi.stubGlobal('document', { documentElement: { lang: '' }, querySelector: () => element('app'), getElementById: (id: string) => element(id) });
   vi.stubGlobal('isSecureContext', true); vi.stubGlobal('location', { protocol: 'https:', reload: vi.fn() });
   vi.stubGlobal('navigator', {}); vi.stubGlobal('window', { confirm: mocks.confirm });
   vi.stubGlobal('crypto', { subtle: { exportKey: async () => new ArrayBuffer(0) } });
@@ -81,6 +82,7 @@ function visibleText() {
     if (typeof node === 'string') return node;
     const live = elements.get(node.attrs.match(/\bid="([^"]+)"/)?.[1] ?? '');
     if (live ? live.hidden : /\shidden(?:\s|$)/.test(node.attrs)) return '';
+    if (node.tag === 'select') return node.children.filter(c => typeof c !== 'string' && c.attrs.includes(`value="${live?.value}"`)).map(read).join('');
     if (node.tag === 'details') return node.children.filter(c => typeof c !== 'string' && c.tag === 'summary').map(read).join('');
     return live?.content !== undefined ? live.textContent : node.children.map(read).join('');
   };
@@ -101,11 +103,11 @@ it('keeps privacy limits and phone recovery in the collapsed details', () => {
   expect(html.indexOf('id="banner"')).toBeGreaterThan(html.indexOf('<details>'));
   expect(html.indexOf('id="destination"')).toBeGreaterThan(html.indexOf('<details>'));
   expect(html.match(/<details>/g)).toHaveLength(1);
-  expect(details).toMatch(/<summary>詳細<\/summary>/);
-  expect(details).toMatch(/関節・校正点.*認証済みPCへ暗号化送信/);
-  expect(details).toMatch(/接続準備だけ公開リレーを経由/);
-  expect(details).toMatch(/映像・関節・校正点はリレーへ送りません/);
-  expect(details).toMatch(/VRChat.*通信対象/);
+  expect(element('details').textContent).toBe('詳細');
+  expect(element('privacy').textContent).toMatch(/関節・校正点.*認証済みPCへ暗号化送信/);
+  expect(element('relay').textContent).toMatch(/接続準備だけ公開リレーを経由/);
+  expect(element('relay').textContent).toMatch(/映像・関節・校正点はリレーへ送りません/);
+  expect(element('vrchat').textContent).toMatch(/VRChat.*通信対象/);
   expect(details).toMatch(/id="forget"/);
 });
 it('keeps fingers off by default and applies opt-in to capture and capabilities', () => {
@@ -172,4 +174,25 @@ it('expires local skeletons and rejects display callbacks after stop', () => {
   element('skeleton').context.moveTo.mockClear();
   mocks.display(frame);
   expect(element('skeleton').context.moveTo).not.toHaveBeenCalled();
+});
+
+it('switches languages without losing the current capture state', () => {
+  mocks.status('接続済み（暗号化）', true);
+  mocks.update(status({ active: true }));
+  const selector = element('language');
+  for (const [lang, title, stop, connection] of [
+    ['en', 'Local pose camera', 'Stop', 'Connected (encrypted)'],
+    ['zh-CN', '本地姿态摄像头', '停止', '已连接（加密）'],
+    ['ja', 'ローカル姿勢カメラ', '停止', '接続済み（暗号化）'],
+  ]) {
+    selector.value = lang;
+    selector.handlers.get('change')!();
+    expect(document.documentElement.lang).toBe(lang);
+    expect(document.title).toBe(title);
+    expect(element('page-title').textContent).toBe(title);
+    expect(element('primary').textContent).toBe(stop);
+    expect(element('connection').textContent).toBe(connection);
+    expect(element('preview-area').hidden).toBe(false);
+  }
+  expect(mocks.stop).not.toHaveBeenCalled();
 });

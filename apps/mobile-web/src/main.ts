@@ -1,4 +1,6 @@
 import './style.css';
+import { copy, detectLanguage, languages, localize, type CopyKey, type Language } from './ui/copy';
+import type { CalibrationFeedback } from './gen/mocap/v1/mocap_pb';
 import { installNetworkGuard } from './privacy';
 import { takeInvite } from './pairing/pair';
 import { parseInvite, parseResumeRecord, type Invite } from './link';
@@ -7,7 +9,7 @@ import { identityStore, type DeviceIdentity } from './pairing/store';
 import { DeviceClient } from './protocol/client';
 import { screen, type ScreenInput } from './ui/view';
 import { drawSkeleton, framing } from './ui/framing';
-import { Capture } from './capture';
+import { Capture, type CaptureStatus } from './capture';
 import { privacyBanner } from './status';
 import { readHandsEnabled, saveHandsEnabled } from './settings';
 
@@ -20,39 +22,46 @@ installNetworkGuard(true);
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('App root absent');
 app.innerHTML = `
-  <h1>tc-mocap</h1>
+  <h1 id="page-title"></h1>
+  <label class="language-control" for="language"><span id="language-label"></span>
+    <select id="language">
+      <option value="ja" lang="ja">日本語</option>
+      <option value="en" lang="en">English</option>
+      <option value="zh-CN" lang="zh-CN">简体中文</option>
+    </select>
+  </label>
   <section class="state-panel" aria-labelledby="title">
-    <h2 id="title" role="status">未ペアリング</h2>
-    <p id="confirmation" aria-label="PCと照合する6桁の番号" role="status" hidden></p>
+    <h2 id="title" role="status"></h2>
+    <p id="confirmation" role="status" hidden></p>
     <p id="qr-help" tabindex="-1" hidden></p>
   </section>
   <div id="preview-area" class="preview-area" hidden>
-    <video id="preview" autoplay playsinline muted aria-label="端末内のカメラプレビュー"></video>
+    <video id="preview" autoplay playsinline muted></video>
     <canvas id="skeleton" aria-hidden="true"></canvas>
   </div>
-  <div class="actions"><button id="primary">QRを読み取る手順を確認</button></div>
+  <div class="actions"><button id="primary"></button></div>
   <details>
-    <summary>詳細</summary>
-    <p id="banner" role="status">撮影停止中</p>
-    <ol class="steps" aria-label="撮影までの手順">
-      <li id="step-1">①PCのQRを読み取る</li><li id="step-2">②番号を確認</li><li id="step-3">③撮影開始</li>
+    <summary id="details"></summary>
+    <p id="banner" role="status"></p>
+    <ol id="steps" class="steps">
+      <li id="step-1"></li><li id="step-2"></li><li id="step-3"></li>
     </ol>
-    <p class="destination">送信先: <strong id="destination">未ペアリング</strong></p>
+    <p class="destination"><span id="destination-label"></span> <strong id="destination"></strong></p>
     <p id="guidance"></p>
     <p id="calibration" role="status" hidden></p>
     <p id="error" role="alert"></p>
     <p id="framing" role="status" hidden></p>
-    <p id="connection" role="status">未ペアリング</p>
-    <p id="metrics">実撮影設定: — / 推論: —</p>
+    <p id="connection" role="status"></p>
+    <p id="metrics"></p>
     <p id="constraints" role="status"></p>
     <p id="warning" role="status"></p>
-    <label><input id="hands-enabled" type="checkbox">指も送る（近くで撮影向け）</label>
-    <p>手ぶれ補正・自動レンズ切替の停止は未確認。撮影条件を変えたら再校正してください。画面ロック・バックグラウンドでの連続撮影は保証されません。</p>
-    <p>映像は端末内で処理し、関節・校正点を認証済みPCへ暗号化送信します。録画・音声取得はありません。</p>
-    <p>接続準備だけ公開リレーを経由します（内容は暗号化。時刻・サイズ・接続元IPは見えます）。映像・関節・校正点はリレーへ送りません。通信経路の監査は未実施です。</p>
-    <p>VRChatへ渡した姿勢はVRChatの通信対象です。実機精度は未検証です。</p>
-    <p>全身判定は目安です。頭部は判定対象外です。</p>
-    <button id="forget" class="secondary">端末を忘れる・再ペアリング</button>
+    <label><input id="hands-enabled" type="checkbox"> <span id="hands-label"></span></label>
+    <p id="camera-limits"></p>
+    <p id="privacy"></p>
+    <p id="relay"></p>
+    <p id="vrchat"></p>
+    <p id="framing-limit"></p>
+    <button id="forget" class="secondary"></button>
   </details>
 `;
 function element<T extends HTMLElement>(id: string): T {
@@ -75,36 +84,79 @@ let client: DeviceClient | undefined;
 let capture: Capture | undefined;
 let forgetting = false;
 let bootTask: Promise<void>;
-let calibrationText = '';
+let language = detectLanguage(navigator.languages);
+let calibrationFeedback: CalibrationFeedback | undefined;
+let captureStatus: CaptureStatus | undefined;
+let warning = '';
+let destination: CopyKey = 'unpaired';
+let framingText: string = copy.noPerson.ja;
+let retryCamera = false;
 let attempt = 0;
 let overlayExpiry: ReturnType<typeof setTimeout> | undefined;
+
+const languageSelect = element<HTMLSelectElement>('language');
+const textBindings = {
+  'page-title': 'pageTitle', 'language-label': 'language', details: 'details',
+  'step-1': 'scanStep', 'step-2': 'confirmStep', 'step-3': 'startStep',
+  'destination-label': 'destination', 'hands-label': 'hands', 'camera-limits': 'cameraLimits',
+  privacy: 'privacy', relay: 'relay', vrchat: 'vrchat', 'framing-limit': 'framingLimit', forget: 'forget',
+} satisfies Record<string, CopyKey>;
+const ariaBindings = { confirmation: 'confirmation', preview: 'preview', steps: 'steps' } satisfies Record<string, CopyKey>;
+
+function renderLanguage(): void {
+  document.documentElement.lang = language;
+  document.title = copy.pageTitle[language];
+  languageSelect.value = language;
+  for (const [id, key] of Object.entries(textBindings)) element(id).textContent = copy[key][language];
+  for (const [id, key] of Object.entries(ariaBindings)) element(id).setAttribute('aria-label', copy[key][language]);
+  render();
+}
+languageSelect.addEventListener('change', () => {
+  const selected = languageSelect.value as Language;
+  if (!languages.includes(selected)) return;
+  language = selected;
+  renderLanguage();
+});
 
 function clearOverlay(): void {
   clearTimeout(overlayExpiry);
   drawSkeleton(canvas);
-  element('framing').textContent = '人物が見つかりません';
+  framingText = copy.noPerson.ja;
+  element('framing').textContent = copy.noPerson[language];
 }
 function render(): void {
   const view = screen(state);
-  element('title').textContent = view.title;
+  const translate = (message: string) => localize(message, language);
+  element('title').textContent = translate(view.title);
   const qrHelp = element('qr-help');
   qrHelp.hidden = view.kind !== 'unpaired';
-  qrHelp.textContent = view.kind === 'unpaired' ? view.guidance : '';
+  qrHelp.textContent = view.kind === 'unpaired' ? translate(view.guidance) : '';
   // The alert already announces the error; avoid repeating it as guidance.
-  element('guidance').textContent = view.kind === 'unpaired' || view.guidance === state.error ? '' : view.guidance;
-  element('error').textContent = state.error;
-  element('banner').textContent = privacyBanner(state.active, undefined, state.calibrating);
+  element('guidance').textContent = view.kind === 'unpaired' || view.guidance === state.error ? '' : translate(view.guidance);
+  element('error').textContent = translate(state.error) + (state.error && retryCamera ? ` ${copy.retryCamera[language]}` : '');
+  element('banner').textContent = translate(privacyBanner(state.active, undefined, state.calibrating));
   element('confirmation').hidden = view.kind !== 'sas';
   element('confirmation').textContent = view.kind === 'sas' ? state.sas : '';
   element('calibration').hidden = !state.active || !state.calibrating;
-  element('calibration').textContent = calibrationText || 'ボード全体を映してください。';
+  element('calibration').textContent = calibrationFeedback ? feedbackText(calibrationFeedback, language) : copy.boardDefault[language];
   element('preview-area').hidden = !state.active;
   element('framing').hidden = !state.active || state.calibrating;
   if (!state.active || state.calibrating) clearOverlay();
-  primary.textContent = view.label;
+  primary.textContent = translate(view.label);
   primary.disabled = view.disabled;
   primary.classList.toggle('stop', view.action === 'stop');
-  element('connection').textContent = state.connection || '未ペアリング';
+  element('connection').textContent = translate(state.connection || copy.unpaired.ja);
+  element('destination').textContent = copy[destination][language];
+  element('framing').textContent = translate(framingText);
+  element('warning').textContent = translate(warning);
+  const status = captureStatus;
+  element('constraints').textContent = status?.active ? (status.constraints.length ?
+    `${copy.captureLimits[language]} ${status.constraints.map(translate).join(' / ')}${copy.checkCalibration[language]}` :
+    copy.controlsLocked[language]) : '';
+  const settings = status?.width ?
+    `${status.width} × ${status.height} / ${status.fps ? status.fps.toFixed(1) + ' fps' : copy.unknownFps[language]}` : '—';
+  const inference = status?.width ? `${status.inferenceMs.toFixed(1)} ms` : '—';
+  element('metrics').textContent = `${copy.captureSettings[language]} ${settings} / ${copy.inference[language]} ${inference}`;
   for (let step = 1; step <= 3; step++) {
     const item = element(`step-${step}`);
     if (step === view.step) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
@@ -113,40 +165,40 @@ function render(): void {
 function connect(identity: DeviceIdentity, parsed?: Invite): void {
   client?.close();
   state.linked = true; state.ready = false; state.reconnecting = !parsed; state.sas = '';
-  state.connection = '接続中';
-  element('destination').textContent = parsed ? '招待で指定したPC（確認待ち）' : '承認済みPC（再接続待ち）';
+  state.connection = copy.connecting.ja;
+  destination = parsed ? 'invitedPc' : 'approvedWaiting';
   client = new DeviceClient(identity, (text, ready) => {
     state.connection = text; state.ready = ready;
     if (ready) {
-      state.sas = ''; state.reconnecting = true; state.error = '';
-      element('destination').textContent = '承認済みPC（LAN・暗号化）';
-    } else if (!/ペアリング中/.test(text)) state.sas = '';
+      state.sas = ''; state.reconnecting = true; state.error = ''; retryCamera = false;
+      destination = 'approvedPc';
+    } else if (text !== copy.pairing.ja) state.sas = '';
     render();
   }, () => capture?.sendDescriptor(), () => {
-    state.ready = false; state.sas = ''; calibrationText = '';
-    capture?.stop('PCとの接続が終了しました。');
-    element('destination').textContent = 'PCとの接続待ち（送信停止）';
+    state.ready = false; state.sas = ''; calibrationFeedback = undefined;
+    capture?.stop(copy.pcDisconnected.ja);
+    destination = 'pcWaiting';
     render();
   }, parsed, sas => { state.sas = sas; render(); },
   control => capture?.setCalibration(control), feedback => {
     if (feedback.cameraIndex !== 0 || !state.active || !state.calibrating) return;
-    calibrationText = feedbackText(feedback); render();
+    calibrationFeedback = feedback; render();
   });
   capture = new Capture(video, client, status => {
     state.active = status.active; state.calibrating = status.calibrating;
-    if (!status.calibrating) calibrationText = '';
-    element('constraints').textContent = status.active ? (status.constraints.length ?
-      `撮影制約: ${status.constraints.join(' / ')}。校正条件と幾何整合性の確認が必要です。` : 'フォーカス・露出・ホワイトバランス固定済み') : '';
-    element('metrics').textContent = status.width ?
-      `実撮影設定: ${status.width} × ${status.height} / ${status.fps ? status.fps.toFixed(1) + ' fps' : 'fps非提供'} / 推論: ${status.inferenceMs.toFixed(1)} ms` : '実撮影設定: — / 推論: —';
-    element('warning').textContent = status.reason;
-    if (!status.active && /エラー|できません|不正|中断|フレーム停止|終了しました/.test(status.reason)) state.error = `${status.reason} カメラの許可とPC接続を確認して再試行してください。`;
+    if (!status.calibrating) calibrationFeedback = undefined;
+    captureStatus = status;
+    warning = status.reason;
+    if (!status.active && /エラー|できません|不正|中断|フレーム停止|終了しました/.test(status.reason)) {
+      state.error = status.reason; retryCamera = true;
+    }
     render();
-  }, text => { element('warning').textContent = text; }, frame => {
+  }, text => { warning = text; element('warning').textContent = localize(warning, language); }, frame => {
     if (!state.active || state.calibrating) return;
     video.classList.toggle('mirrored', frame.mirrored);
     drawSkeleton(canvas, frame);
-    element('framing').textContent = framing(frame);
+    framingText = framing(frame);
+    element('framing').textContent = localize(framingText, language);
     clearTimeout(overlayExpiry);
     overlayExpiry = setTimeout(clearOverlay, 1500);
   });
@@ -161,30 +213,30 @@ primary.addEventListener('click', () => {
   if (action === 'instructions') { element('qr-help').focus(); return; }
   if (action !== 'start' || !capture || !client?.ready || state.starting) return;
   const current = ++attempt;
-  state.starting = true; state.error = ''; render();
+  state.starting = true; state.error = ''; retryCamera = false; render();
   void capture.start().catch(() => {
-      if (current === attempt) state.error = '撮影できません。カメラの許可とモデルの読み込みを確認してください。';
+      if (current === attempt) { state.error = copy.startFailed.ja; retryCamera = false; }
   }).finally(() => { if (current === attempt) { state.starting = false; render(); } });
 });
 element('forget').addEventListener('click', () => {
-    if (forgetting || !window.confirm('鍵とPCへの接続記録を削除しますか？再接続には新しいQRとPCの承認が必要です。')) return;
+  if (forgetting || !window.confirm(copy.confirmForget[language])) return;
   forgetting = true; attempt++; state.starting = false;
   capture?.stop(); client?.close(); state.ready = false; state.sas = ''; render();
   const closing = client;
   void bootTask.catch(() => {}).then(() => closing?.settled()).then(() => identityStore('write')).then(() => {
     client = undefined; capture = undefined;
-    state.linked = false; state.connection = ''; state.error = ''; state.sas = '';
-    element('destination').textContent = '未ペアリング';
-    element('warning').textContent = '端末鍵を削除しました。PC側でも旧端末を削除し、新しいQRを開いてください。';
+    state.linked = false; state.connection = ''; state.error = ''; retryCamera = false; state.sas = '';
+    destination = 'unpaired';
+    warning = copy.forgotten.ja;
     render();
-  }).catch(() => { state.error = '端末鍵を削除できませんでした。ブラウザのサイトデータを確認してください。'; render(); })
+  }).catch(() => { state.error = copy.forgetFailed.ja; retryCamera = false; render(); })
     .finally(() => { forgetting = false; });
 });
-render();
+renderLanguage();
 
 async function boot(): Promise<void> {
-  if (!isSecureContext || location.protocol !== 'https:') throw new Error('この端末にはHTTPS配信が必要です。');
-  if (inviteError) throw new Error('招待リンクが不正です。PCで新しいQRを発行してください。');
+  if (!isSecureContext || location.protocol !== 'https:') throw new Error(copy.httpsRequired.ja);
+  if (inviteError) throw new Error(copy.invalidInvite.ja);
   if (invite) {
     const parsed = await parseInvite(invite, Math.floor(Date.now() / 1000));
     invite = undefined;
@@ -212,7 +264,7 @@ async function boot(): Promise<void> {
 bootTask = boot();
 void bootTask.catch(error => {
   invite = undefined;
-  state.error = error instanceof Error && (error.message.startsWith('この端末') || error.message === '再ペアリングが必要です') ? error.message :
-    '初期設定に失敗しました。PC側の受付・承認を確認し、新しいQRを開いてください。';
+  state.error = error instanceof Error && ([copy.httpsRequired.ja, copy.invalidInvite.ja, copy.pairAgain.ja].includes(error.message)) ? error.message :
+    copy.setupFailed.ja;
   render();
 });
