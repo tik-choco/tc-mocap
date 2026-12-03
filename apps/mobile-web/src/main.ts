@@ -24,7 +24,7 @@ app.innerHTML = `
   <section class="state-panel" aria-labelledby="title">
     <h2 id="title" role="status">未ペアリング</h2>
     <p id="confirmation" aria-label="PCと照合する6桁の番号" role="status" hidden></p>
-    <p id="qr-help" tabindex="-1" hidden>スマホのカメラでPCのQRを読み、リンクを開く。</p>
+    <p id="qr-help" tabindex="-1" hidden></p>
   </section>
   <div id="preview-area" class="preview-area" hidden>
     <video id="preview" autoplay playsinline muted aria-label="端末内のカメラプレビュー"></video>
@@ -87,8 +87,11 @@ function clearOverlay(): void {
 function render(): void {
   const view = screen(state);
   element('title').textContent = view.title;
+  const qrHelp = element('qr-help');
+  qrHelp.hidden = view.kind !== 'unpaired';
+  qrHelp.textContent = view.kind === 'unpaired' ? view.guidance : '';
   // The alert already announces the error; avoid repeating it as guidance.
-  element('guidance').textContent = view.guidance === state.error ? '' : view.guidance;
+  element('guidance').textContent = view.kind === 'unpaired' || view.guidance === state.error ? '' : view.guidance;
   element('error').textContent = state.error;
   element('banner').textContent = privacyBanner(state.active, undefined, state.calibrating);
   element('confirmation').hidden = view.kind !== 'sas';
@@ -155,7 +158,7 @@ primary.addEventListener('click', () => {
   const action = screen(state).action;
   if (action === 'stop') { attempt++; state.starting = false; capture?.stop(); render(); return; }
   if (action === 'retry') { location.reload(); return; }
-  if (action === 'instructions') { element('qr-help').hidden = false; element('qr-help').focus(); return; }
+  if (action === 'instructions') { element('qr-help').focus(); return; }
   if (action !== 'start' || !capture || !client?.ready || state.starting) return;
   const current = ++attempt;
   state.starting = true; state.error = ''; render();
