@@ -15,7 +15,8 @@ trackers and sends them to VRChat over OSC.
 
 Use VRChat OSC with VR, or enable VMC in the tracking step to send without VR; both may run together.
 VMC defaults to `127.0.0.1:39539`, also works in `--demo`, and sends partial/inferred bones.
-Unseen regions are omitted by default; “見えない部位を直立に戻す” optionally relaxes them after 2 seconds.
+Unseen body parts are omitted by default. Enable **Return unseen body parts to an upright pose**
+(**見えない部位を直立に戻す**) to start returning them to that pose after 2 seconds.
 Private LAN targets need approval on each launch. Use normalized T-pose retargeting on the receiver;
 actual receiver interoperability is unverified. See [VMC compatibility](crates/vmc-out/README.md).
 
@@ -27,9 +28,10 @@ Build both packages so `driver_tc_mocap.dll` is next to `tc-mocap.exe` in the re
 cargo build -p mocap-desktop -p mocap-steamvr-driver --release --locked
 ```
 
-In **設定 → 追跡 → SteamVR**, enable **SteamVRで使う（実験的）**, click **ドライバーを登録**,
-then restart SteamVR. Calibrate with the HMD and both controllers. This mode disables VRChat OSC tracker
-output. Hardware operation is unverified. [SteamVR specification](specs/steamvr.md)
+In **Settings → Tracking → SteamVR** (**設定 → 追跡 → SteamVR**), enable **Use with SteamVR (experimental)**
+(**SteamVRで使う（実験的）**), click **Register driver** (**ドライバーを登録**), then restart SteamVR.
+Calibrate with the HMD and both controllers. This mode disables VRChat OSC tracker output.
+Hardware operation is unverified. [SteamVR specification](specs/steamvr.md)
 
 ## Getting started
 
