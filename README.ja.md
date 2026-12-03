@@ -1,12 +1,26 @@
 # tc-mocap
 
+[English README](README.md) · [简体中文 README](README.zh.md)
+
+## カメラなしでデモを試す
+
+RustとCargoの依存関係を取得済みの環境で、リポジトリのルートから実行します。
+
+```sh
+cargo run --offline --locked -p mocap-desktop -- --demo --no-open --no-download
+```
+
+`Admin:` に表示された管理URLをブラウザーで開き、**設定** の **真値で校正** をクリックします。
+**3Dプレビュー** を選ぶと、合成データで骨格が動く様子を確認できます。
+カメラ、VRヘッドセット、外部の受信アプリは不要です。
+
+## 概要
+
 カメラを使うVR向けフルボディトラッキング。初期対象は Quest 3 + Windows 11 x64 上の VRChat です。
 USBカメラとスマートフォンのブラウザで人体関節を推定し、PCで腰・両足のトラッカーに統合してOSCでVRChatへ送ります。
 
 > **状態: 実験段階。実機の受け入れ試験は未検証です。**
 > 自動テストは合成データ・ローカル接続・モックを使います。実カメラ、スマートフォン、公開Nostrリレー、LAN WebRTC、VRChatと併用したGPU性能、Quest、VRChat互換性は未検証です。合成評価を実機の精度・遅延の保証とはしません。
-
-[English README](README.md) · [简体中文 README](README.zh.md)
 
 ## 出力
 

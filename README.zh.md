@@ -1,5 +1,21 @@
 # tc-mocap
 
+[English README](README.md) · [日本語 README](README.ja.md)
+
+## 无需摄像头即可体验演示
+
+在本地已安装 Rust 并缓存 Cargo 依赖的情况下，从仓库根目录运行以下命令。
+
+```sh
+cargo run --offline --locked -p mocap-desktop -- --demo --no-open --no-download
+```
+
+在浏览器中打开终端里 `Admin:` 后显示的管理网址。展开 **設定**（设置），
+点击 **真値で校正**（使用演示真值校准），再选择 **3Dプレビュー**（3D 预览），即可看到合成骨架动起来。
+无需摄像头、VR 头显或外部接收程序。
+
+## 概览
+
 使用摄像头为 VR 提供全身追踪，初期面向在 Windows 11 x64 上使用 Quest 3 游玩 VRChat 的用户。
 USB 摄像头和手机浏览器估算人体关键点，电脑将这些数据合成为腰部和双脚追踪器的姿态，并通过 OSC 发送给 VRChat。
 
@@ -7,8 +23,6 @@ USB 摄像头和手机浏览器估算人体关键点，电脑将这些数据合�
 > 自动测试使用合成数据，以及本地或模拟的通信对端。实际摄像头、手机、公开 Nostr 中继、
 > 局域网 WebRTC、与 VRChat 同时运行时的 GPU 性能，以及 Quest 和 VRChat 的兼容性均有待测试。
 > 合成数据测试的结果不代表实际精度或延迟。
-
-[English README](README.md) · [日本語 README](README.ja.md)
 
 ## 输出
 
