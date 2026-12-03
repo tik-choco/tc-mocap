@@ -22,12 +22,17 @@ export function createPreview({ document: doc, window: win, request, binaryReque
     framed = data.joints.some(j => j.visible && j.position);
   };
   function setSummary() {
-    const summary = previewSummary(data, received !== null ? now() - received : 0, doc.documentElement?.lang);
-    $("preview-summary").textContent = summary.text;
+    const language = doc.documentElement?.lang ?? "ja";
+    const summary = previewSummary(data, received !== null ? now() - received : 0, language, !$("demo-calibrate").hidden);
+    const summaryElement = $("preview-summary");
+    summaryElement.lang = summary.empty ? language : "ja";
+    summaryElement.textContent = summary.text;
     const errors = previewErrors[doc.documentElement?.lang] ?? previewErrors.ja;
     const message = failed ? errors[unsupported ? "unsupported" : "unavailable"] : summary.message;
-    if ($("preview-state").textContent !== message) $("preview-state").textContent = message;
-    $("preview-state").className = failed || summary.stale ? "notice warn" : "notice";
+    const state = $("preview-state");
+    if (state.textContent !== message) state.textContent = message;
+    state.hidden = !message;
+    state.className = failed || summary.stale ? "notice warn" : "notice";
     $("preview-add-camera").hidden = summary.cameras > 0;
     $("preview-calibration-link").hidden = summary.cameras === 0 || !["none", "provisional"].includes(data.world);
     $("preview-truth-control").hidden = !data.truth;

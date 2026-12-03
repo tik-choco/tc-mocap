@@ -117,7 +117,7 @@ test("quality colour and evidence style are independent, with lost or unknown ev
 test("summary explains uncalibrated 2D, absent cameras, VR and stale data without inventing ages", () => {
   const empty = previewSummary(normalizePreview(null));
   assert.equal(empty.count, 0); assert.equal(empty.cameras, 0); assert.equal(empty.vr, false);
-  assert.match(empty.message, /カメラを追加.*tc-mocap --demo/); assert.match(empty.text, /未校正.*—/);
+  assert.match(empty.message, /カメラを追加.*tc-mocap --demo/); assert.equal(empty.text, "動きはまだありません。");
   const uncalibrated = previewSummary(normalizePreview(previewFixture({ world: "none" })));
   assert.equal(uncalibrated.count, 0); assert.equal(uncalibrated.cameras, 2); assert.equal(uncalibrated.message, "未校正。2Dで検出を確認。");
   const board = previewSummary(normalizePreview(previewFixture()));

@@ -97,6 +97,8 @@ export function ageLabel(value) { return age(value) === null ? "—" : `${Math.r
 /** Summary derives from visible evidence, never from zero-filled missing fields. */
 const previewMessages = {
   ja: {
+    empty: "動きはまだありません。",
+    emptyDemo: "「動きのプレビューを開始」を押すと、骨格の動きを確認できます。",
     noCamera: "カメラを追加して取得を開始してください。機材なしで試す: tc-mocap --demo で起動。",
     uncalibrated: "未校正。2Dで検出を確認。",
     waiting: "3D関節を待っています。カメラに全身が見えるか、下の2D表示を確認してください。",
@@ -104,6 +106,8 @@ const previewMessages = {
     stale: "更新が止まっています。",
   },
   en: {
+    empty: "No motion yet.",
+    emptyDemo: "Select “Start motion preview” to see the skeleton move.",
     noCamera: "Add a camera and start capture, or launch the camera-free demo.",
     uncalibrated: "Waiting for 3D motion. 2D detections are available below.",
     waiting: "Waiting for 3D joints. Check the 2D views below for full-body coverage.",
@@ -111,6 +115,8 @@ const previewMessages = {
     stale: "Preview updates have stopped. ",
   },
   "zh-CN": {
+    empty: "暂无动作。",
+    emptyDemo: "点击“启动动作预览”查看骨架动作。",
     noCamera: "请添加摄像头并开始采集，或启动无需摄像头的演示。",
     uncalibrated: "正在等待 3D 动作。可在下方查看 2D 检测结果。",
     waiting: "正在等待 3D 关节数据。请在下方的 2D 视图中确认全身可见。",
@@ -119,7 +125,7 @@ const previewMessages = {
   },
 };
 
-export function previewSummary(data, elapsed = 0, language = "ja") {
+export function previewSummary(data, elapsed = 0, language = "ja", demoAvailable = false) {
   const count = data.joints.filter(j => j.visible && j.position).length;
   const cameras = Math.max(data.cameras.length, data.views.length);
   const vr = Object.values(data.vr).some(Boolean);
@@ -127,11 +133,12 @@ export function previewSummary(data, elapsed = 0, language = "ja") {
   const stale = ageMs !== null && ageMs > 1000;
   const world = data.world === "vr" ? "VR空間" : data.world === "board_floor" ? "床ボード基準" : data.world === "body_floor" ? "人体基準（実験的）" : data.world === "provisional" ? "仮の空間" : "未校正";
   const messages = previewMessages[language] ?? previewMessages.ja;
-  const message = !cameras ? messages.noCamera
+  const empty = !count && !cameras && !vr && data.world === "none" && !data.provisional;
+  const message = !cameras ? (empty && demoAvailable ? "" : messages.noCamera)
     : data.world === "none" ? messages.uncalibrated
       : !count ? messages.waiting : messages.running;
-  return { count, cameras, vr, world, stale, message: stale ? messages.stale + message : message,
-    text: `3D関節 ${count}/25 · カメラ ${cameras}台 · VR入力 ${vr ? "あり" : "なし"} · ${world} · データ経過 ${ageLabel(ageMs)}${data.provisional ? " · 仮表示（2Dから推定・奥行きは目安）" : ""}` };
+  return { count, cameras, vr, world, stale, empty, message: stale ? messages.stale + message : message,
+    text: empty ? messages.empty + (demoAvailable ? ` ${messages.emptyDemo}` : "") : `3D関節 ${count}/25 · カメラ ${cameras}台 · VR入力 ${vr ? "あり" : "なし"} · ${world} · データ経過 ${ageLabel(ageMs)}${data.provisional ? " · 仮表示（2Dから推定・奥行きは目安）" : ""}` };
 }
 
 /** Orbit eye starts in front of the subject (-Z), with Y up. */
