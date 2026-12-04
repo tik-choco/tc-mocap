@@ -9,7 +9,7 @@ export const MIST_CONFIG = {
   signalingUrl: '',
   iceServers: [], maxMessageBytes: 65536, hopCount: 0, storageMaxCapacityMb: 0,
   storageSpatialDecayEnabled: false, maxConnectionCount: 8, aoiRange: 100,
-  signaling: { mode: 'nostr', nostr: { relays: [], discoveryKind: 25049, messageKind: 25050,
+  signaling: { mode: 'nostr_auto', nostr: { relays: [], discoveryKind: 25049, messageKind: 25050,
     ttlSeconds: 600, inviteSalt: 'tc-mocap-v2', inviteCode: '' } },
 };
 
@@ -23,7 +23,8 @@ export function makeMistConfig(psk: string): typeof MIST_CONFIG {
 function verifyExpectedConfig(json: string, expectedPsk: string): void {
   const config = JSON.parse(json);
   if (!/^[A-Za-z0-9_-]{43}$/.test(expectedPsk) ||
-      !Array.isArray(config.iceServers) || config.iceServers.length !== 0 || config.signaling?.mode !== 'nostr' ||
+      !Array.isArray(config.iceServers) || config.iceServers.length !== 0 ||
+      config.signaling?.mode !== MIST_CONFIG.signaling.mode ||
       config.hopCount !== 0 || config.storageMaxCapacityMb !== 0 || config.storageSpatialDecayEnabled !== false ||
       config.maxMessageBytes !== 65536 || config.signaling.nostr?.inviteSalt !== 'tc-mocap-v2' ||
       config.signaling.nostr?.inviteCode !== expectedPsk) throw new Error('設定検証失敗');
