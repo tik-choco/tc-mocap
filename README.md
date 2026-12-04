@@ -4,6 +4,8 @@
 
 ## Try the camera-free demo
 
+[Try the motion sample in your browser](https://tik-choco.github.io/tc-mocap/). No camera, Rust installation, or repository checkout is needed.
+
 Install the Rust toolchain specified in `rust-toolchain.toml` and run the commands below from the repository root.
 
 **Fresh checkout or missing dependencies:** With internet access, run this once to cache the locked Cargo dependencies.
