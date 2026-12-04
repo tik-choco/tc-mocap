@@ -8,7 +8,7 @@ const previewErrors = {
 };
 
 /** Canvas-only preview. Requests use the page's guarded admin helper. */
-export function createPreview({ document: doc, window: win, request, binaryRequest, avatarFilePrompt,
+export function createPreview({ document: doc, window: win, request, binaryRequest, avatarFilePrompt, demoFailure,
   setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout, now = () => performance.now() }) {
   const $ = id => doc.getElementById(id), canvas = $("preview-canvas"), section = $("preview");
   let data = normalizePreview(null), orbit = defaultOrbit(), visible = false, running = false;
@@ -30,11 +30,12 @@ export function createPreview({ document: doc, window: win, request, binaryReque
     summaryElement.lang = language;
     summaryElement.textContent = summary.text;
     const errors = previewErrors[doc.documentElement?.lang] ?? previewErrors.ja;
-    const message = failed ? errors[unsupported ? "unsupported" : "unavailable"] : summary.message;
+    const demoError = demoFailure?.();
+    const message = demoError || (failed ? errors[unsupported ? "unsupported" : "unavailable"] : summary.message);
     const state = $("preview-state");
     if (state.textContent !== message) state.textContent = message;
     state.hidden = !message;
-    state.className = failed || summary.stale ? "notice warn" : "notice";
+    state.className = demoError || failed || summary.stale ? "notice warn" : "notice";
     $("preview-add-camera").hidden = summary.cameras > 0;
     $("preview-calibration-link").hidden = summary.cameras === 0 || !["none", "provisional"].includes(data.world);
     $("preview-truth-control").hidden = !data.truth;
