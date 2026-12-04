@@ -29,7 +29,7 @@ export default defineConfig(({ command }) => ({
     closeBundle() {
       if (command !== 'build') return;
       cpSync('node_modules/@mediapipe/tasks-vision/wasm', 'dist/wasm', { recursive: true });
-      const paths = ['./manifest.webmanifest', './icon.svg', './charuco.wasm', ...['assets', 'wasm', 'models'].flatMap(directory =>
+      const paths = ['./manifest.webmanifest', './icon.svg', './charuco.wasm', './desktop-setup.html', ...['assets', 'wasm', 'models'].flatMap(directory =>
         readdirSync(`dist/${directory}`).map(name => `./${directory}/${name}`))];
       const hash = createHash('sha256').update(readFileSync('dist/index.html'));
       paths.forEach(path => hash.update(readFileSync(`dist/${path}`)));
