@@ -117,6 +117,7 @@ for (const f of files) {
 const dist = join(root, 'apps', 'mobile-web', 'dist');
 const DIST_DENY = /((?<!type\.)googleapis\.com|google-analytics|googletagmanager|doubleclick|firebase|sentry\.io|segment\.io|amplitude|mixpanel)/i;
 const DIST_REQUEST = /(url\s*:\s*|fetch\(\s*|open\(\s*"[A-Z]+"\s*,\s*|new WebSocket\(\s*|new EventSource\(\s*)["'`]https?:\/\//;
+const LOOPBACK_CSP_SOURCES = new Set(['ws://localhost:*', 'ws://127.0.0.1:*', 'ws://[::1]:*']);
 // Reviewed inert comments/error examples shipped by the pinned MediaPipe Emscripten
 // loader. Exact literals only; request-target checks still run on these files.
 const VISION_INERT_URLS = new Set([
@@ -165,7 +166,9 @@ if (existsSync(dist)) {
     for (const match of text.matchAll(/(?:https?|wss?):\/\/[^\s"'`<>\\]+/g)) {
       const url = match[0];
       const inertVision = /[/\\]wasm[/\\]vision_[a-z_]+\.js$/.test(p) && VISION_INERT_URLS.has(url);
-      if (url !== 'https://data.tik-choco.com' && url !== 'https://data.tik-choco.com/server/relays.json' && !inertVision) {
+      const loopbackCsp = p === join(dist, 'index.html') &&
+        LOOPBACK_CSP_SOURCES.has(url.replace(/;$/, ''));
+      if (url !== 'https://data.tik-choco.com' && url !== 'https://data.tik-choco.com/server/relays.json' && !inertVision && !loopbackCsp) {
         problems.push(`dist ${rel}: unreviewed external URL literal: ${url}`);
       }
     }

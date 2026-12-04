@@ -3,6 +3,7 @@ use mocap_link::SignalingSecret;
 use rand::{TryRngCore, rngs::OsRng};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use url::{Host, Url};
 
 use crate::MistlibError;
 
@@ -83,7 +84,7 @@ impl MistlibConfig {
         let mut nostr = serde_json::to_value(&self.signaling).map_err(|_| MistlibError::Config)?;
         nostr["inviteCode"] = json!(self.signaling.invite_code);
         nostr["maxClockSkewSeconds"] = json!(300);
-        Ok(self.flat_json("", json!({"mode":"nostr", "nostr":nostr})))
+        Ok(self.flat_json("", json!({"mode":"nostr_auto", "nostr":nostr})))
     }
 
     /// Checks public policy without requiring private runtime credentials.
@@ -117,9 +118,7 @@ impl MistlibConfig {
             || s.discovery_kind == s.message_kind
             || !(1..=3600).contains(&s.ttl_seconds)
             || s.relays.len() > 16
-            || s.relays.iter().any(|r| {
-                !r.starts_with("wss://") || r.len() > 2048 || r.chars().any(char::is_whitespace)
-            })
+            || s.relays.iter().any(|r| !valid_relay(r))
         {
             return Err(MistlibError::Config);
         }
@@ -160,6 +159,7 @@ impl MistlibConfig {
             "storageSpatialDecayEnabled": false,
             "storageSpatialDecayIntervalSecs": 60,
             "storageSpatialDecayMaxProbability": 0.0_f32,
+            "storageTransfer": mistlib::config::StorageTransferConfig::default(),
             "heartbeatIntervalSeconds": 1.0_f32,
             "nodeListIntervalSeconds": 2.0_f32,
             "pingIntervalSeconds": 1.0_f32,
@@ -173,6 +173,22 @@ impl MistlibConfig {
             "nodeListExchangeMode": "pull"
         })
     }
+}
+
+fn valid_relay(relay: &str) -> bool {
+    if relay.len() > 2048 || relay.chars().any(char::is_whitespace) {
+        return false;
+    }
+    if relay.starts_with("wss://") {
+        return true;
+    }
+    relay.starts_with("ws://")
+        && Url::parse(relay).ok().is_some_and(|url| match url.host() {
+            Some(Host::Domain(host)) => host == "localhost",
+            Some(Host::Ipv4(ip)) => ip.is_loopback(),
+            Some(Host::Ipv6(ip)) => ip.is_loopback(),
+            None => false,
+        })
 }
 
 /// Compares the complete flat representation, including types and extra fields.
@@ -225,7 +241,9 @@ mod tests {
 
     #[test]
     fn flat_config_matches_upstream_parser_and_full_readback() {
-        let intended = MistlibConfig::default()
+        let mut config = MistlibConfig::default();
+        config.signaling.relays = vec!["wss://relay.example".into(), "ws://localhost:7000".into()];
+        let intended = config
             .with_signaling_secret(&SignalingSecret::from_bytes([7; 32]))
             .unwrap()
             .config_json()
@@ -234,6 +252,7 @@ mod tests {
         upstream.update_from_json(&intended.to_string()).unwrap();
         let effective: Value = serde_json::from_str(&upstream.to_json_string()).unwrap();
         verify_effective_config(&intended, &effective).unwrap();
+        assert_eq!(effective["signaling"]["mode"], "nostr_auto");
         assert_eq!(intended["signaling"]["nostr"]["inviteSalt"], "tc-mocap-v2");
         assert_eq!(
             intended["signaling"]["nostr"]["inviteCode"]
@@ -287,6 +306,7 @@ mod tests {
             json!({"storageMaxCapacityMb":1}),
             json!({"aoiRange":0}),
             json!({"signaling":{"ttlSeconds":0}}),
+            json!({"signaling":{"relays":["ws://localhost.example:7000"]}}),
         ] {
             let config: MistlibConfig = serde_json::from_value(patch).unwrap();
             assert!(config.validate_policy().is_err());

@@ -28,10 +28,10 @@ fresh authenticated link. Expired accepted links also reconnect through backoff.
 Failure never selects another transport.
 
 Nostr signaling uses a private per-PC PSK derived from the QR secret (salt
-`tc-mocap-v2`, kinds 25049/25050, TTL 600). Empty relay configuration asks
-mistlib to fetch `https://data.tik-choco.com/server/relays.json`. CSP permits that
-origin and `wss:` because the runtime relay list determines the signaling relay
-hosts. SDP/ICE and DTLS fingerprints are encrypted and authenticated with the PSK;
+`tc-mocap-v2`, kinds 25049/25050, TTL 600). The app fetches the relay list from
+`https://data.tik-choco.com/server/relays.json` and tries loopback relays first.
+The content security policy allows secure WebSockets and plain WebSockets on
+loopback. SDP/ICE and DTLS fingerprints are encrypted and authenticated with the PSK;
 relays still observe timing, size and routing metadata. Application payloads go
 through LAN WebRTC DTLS. Revocation rotates the secret: connected approved devices
 receive the new secret, while offline devices need a new QR. A current secret
