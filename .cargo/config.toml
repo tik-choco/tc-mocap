@@ -1,0 +1,2 @@
+[alias]
+demo = "run --offline --locked -p mocap-desktop -- --demo --no-download --open"
