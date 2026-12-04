@@ -1,6 +1,6 @@
 ﻿# mocap-transport-mistlib
 
-デスクトップ用 mistlib-native v0.6.4 の生バイト通信層。Nostr シグナリングと WebRTC データチャネルを使用する。旧ゲートは履歴として保持するが、起動を阻止しない。[ADR 0008](../../specs/decisions/0008-mistlib-only-transport.md) を参照。
+デスクトップ用 mistlib-native v0.7.3-beta.6 の生バイト通信層。Nostr シグナリングと WebRTC データチャネルを使用する。シグナリングは localhost のリレーを優先し、接続できない場合に公開リレーを試す。旧ゲートは履歴として保持するが、起動を阻止しない。[ADR 0008](../../specs/decisions/0008-mistlib-only-transport.md) を参照。
 
 ## API
 

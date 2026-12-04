@@ -1476,8 +1476,8 @@ dependencies = [
 
 [[package]]
 name = "mistlib-core"
-version = "0.6.4"
-source = "git+https://github.com/tik-choco-lab/mistlib?rev=0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8#0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8"
+version = "0.7.3-beta.6"
+source = "git+https://github.com/tik-choco-lab/mistlib?rev=1ec92952ca7b674ef78fd3241bb151017876e747#1ec92952ca7b674ef78fd3241bb151017876e747"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -1501,8 +1501,8 @@ dependencies = [
 
 [[package]]
 name = "mistlib-native"
-version = "0.6.4"
-source = "git+https://github.com/tik-choco-lab/mistlib?rev=0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8#0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8"
+version = "0.7.3-beta.6"
+source = "git+https://github.com/tik-choco-lab/mistlib?rev=1ec92952ca7b674ef78fd3241bb151017876e747#1ec92952ca7b674ef78fd3241bb151017876e747"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1528,6 +1528,7 @@ dependencies = [
  "url",
  "web-time",
  "webrtc",
+ "webrtc-sctp",
  "webrtc-util",
 ]
 
@@ -1809,6 +1810,7 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tokio-tungstenite 0.30.0",
+ "url",
 ]
 
 [[package]]
@@ -3761,8 +3763,7 @@ dependencies = [
 [[package]]
 name = "webrtc-sctp"
 version = "0.12.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "07439c134425d51d2f10907aaf2f815fdfb587dce19fe94a4ae8b5faf2aae5ae"
+source = "git+https://github.com/tik-choco-lab/mistlib?rev=1ec92952ca7b674ef78fd3241bb151017876e747#1ec92952ca7b674ef78fd3241bb151017876e747"
 dependencies = [
  "arc-swap",
  "async-trait",
