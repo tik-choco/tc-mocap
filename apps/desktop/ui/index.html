@@ -12,46 +12,46 @@
 <body>
   <a id="skip-preview" class="skip-link" href="#preview">プレビューへ</a>
   <header class="status-bar"><h1>tc-mocap</h1>
-    <select id="language" aria-label="言語">
+    <select id="language" aria-label="言語" data-aria-label="language">
       <option value="ja" lang="ja">日本語</option>
       <option value="en" lang="en">English</option>
       <option value="zh-CN" lang="zh-CN">简体中文</option>
     </select>
   </header>
   <main>
-    <aside id="next-action" aria-label="次にやること"><p id="next-message" role="status">接続を確認しています。</p><a id="next-action-link" class="primary" href="#cameras">確認</a><button id="demo-calibrate" class="primary" type="button" hidden>動きのプレビューを開始</button></aside>
-    <div id="camera-chips" class="camera-chips" role="group" aria-label="カメラ"></div>
+    <aside id="next-action" aria-label="次にやること" data-aria-label="next-action"><p id="next-message" role="status">接続を確認しています。</p><a id="next-action-link" class="primary" href="#cameras">確認</a><button id="demo-calibrate" class="primary" type="button" hidden>動きのプレビューを開始</button></aside>
+    <div id="camera-chips" class="camera-chips" role="group" aria-label="カメラ" data-aria-label="camera-chips"></div>
     <div id="hand-model-chip" class="model-chip" hidden><span id="hand-model-label">指モデル未取得</span><button id="hand-model-download" type="button">取得</button></div>
-    <section id="preview" aria-label="3Dプレビュー">
-      <canvas id="preview-canvas" width="960" height="480" tabindex="0" role="img" aria-label="3D骨格・カメラ配置のプレビュー。矢印キーで回転、プラスとマイナスで拡大縮小、Homeでリセット" aria-describedby="preview-help preview-legend"></canvas>
+    <section id="preview" aria-label="3Dプレビュー" data-aria-label="preview">
+      <canvas id="preview-canvas" width="960" height="480" tabindex="0" role="img" aria-label="3D骨格・カメラ配置のプレビュー。矢印キーで回転、プラスとマイナスで拡大縮小、Homeでリセット" data-aria-label="preview-canvas" aria-describedby="preview-help preview-legend"></canvas>
       <div id="avatar-view" hidden><div id="avatar-waiting" class="avatar-waiting sr-only">動きのデータを待っています — 待機姿勢で表示中</div></div>
       <details id="preview-details"><summary id="preview-details-label">詳細</summary>
       <p id="preview-summary" lang="ja" class="preview-summary">動きはまだありません。</p>
       <p id="preview-state" class="notice" role="status">プレビューを取得中…</p>
       <div class="actions"><a id="preview-add-camera" href="#cameras">カメラを追加</a><a id="preview-calibration-link" href="#vr-calibration" hidden>校正の手順へ</a></div>
-      <article class="device-card" aria-label="VRMアバター">
+      <article class="device-card" aria-label="VRMアバター" data-aria-label="avatar-card">
         <h3>自分のVRMで確認</h3>
         <label>VRMを読み込む<input id="avatar-file" type="file" accept=".vrm"></label>
         <p id="avatar-info">VRMはまだ読み込まれていません。</p>
         <div class="actions"><button id="avatar-delete" class="danger" type="button" disabled>削除</button></div>
         <p id="avatar-status" role="status" aria-live="polite">128 MiB以下の .vrm を選んでください。</p>
       </article>
-      <div class="actions" role="group" aria-label="プレビューの表示モード">
+      <div class="actions" role="group" aria-label="プレビューの表示モード" data-aria-label="preview-mode">
         <button id="avatar-skeleton" type="button" aria-pressed="true">骨格</button><button id="avatar-vrm" type="button" aria-pressed="false" disabled>VRM</button>
       </div>
       <div id="avatar-options" class="actions preview-toolbar" hidden>
         <label><input id="avatar-overlay" type="checkbox">骨格を重ねる</label><label><input id="avatar-mirror" type="checkbox">鏡像表示</label><label><input id="avatar-fill" type="checkbox" checked>補間する</label>
       </div>
-      <div id="avatar-tools" class="actions preview-toolbar" role="group" aria-label="VRMの視点" hidden>
+      <div id="avatar-tools" class="actions preview-toolbar" role="group" aria-label="VRMの視点" data-aria-label="avatar-tools" hidden>
         <button id="avatar-front" type="button">正面</button><button id="avatar-side" type="button">横</button><button id="avatar-top" type="button">上</button><button id="avatar-reset" type="button">リセット</button>
         <label><input id="avatar-follow" type="checkbox">追従（腰を中心に）</label>
       </div>
-      <div id="preview-skeleton-tools" class="actions preview-toolbar" role="group" aria-label="3Dの視点">
+      <div id="preview-skeleton-tools" class="actions preview-toolbar" role="group" aria-label="3Dの視点" data-aria-label="preview-skeleton-tools">
         <button id="preview-front" type="button">正面</button><button id="preview-side" type="button">横</button><button id="preview-top" type="button">上</button><button id="preview-reset" type="button">リセット</button>
         <label><input id="preview-follow" type="checkbox">追従（腰を中心に）</label><label id="preview-truth-control" hidden><input id="preview-truth" type="checkbox" checked>真値の骨格（デモ）</label>
       </div>
       <div id="avatar-sources" hidden>
-        <div class="avatar-source-list" role="group" aria-label="部位ごとの動きの状態">
+        <div class="avatar-source-list" role="group" aria-label="部位ごとの動きの状態" data-aria-label="avatar-source-list">
           <span id="avatar-source-head" class="avatar-source avatar-source-unknown">頭: 不明</span><span id="avatar-source-fingers" class="avatar-source avatar-source-unknown">指: 不明</span><span id="avatar-source-torso" class="avatar-source avatar-source-unknown">胴体: 不明</span><span id="avatar-source-leftArm" class="avatar-source avatar-source-unknown">左腕: 不明</span><span id="avatar-source-rightArm" class="avatar-source avatar-source-unknown">右腕: 不明</span><span id="avatar-source-leftLeg" class="avatar-source avatar-source-unknown">左脚: 不明</span><span id="avatar-source-rightLeg" class="avatar-source avatar-source-unknown">右脚: 不明</span>
         </div>
       </div>
@@ -64,13 +64,13 @@
       <p id="preview-views-empty">カメラの観測を待っています。</p><div id="preview-views" class="preview-views"></div>
       </details>
     </section>
-    <div id="output-controls" class="output-controls" role="group" aria-label="出力">
+    <div id="output-controls" class="output-controls" role="group" aria-label="出力" data-aria-label="trackingCaption">
       <button id="vmc-quick" type="button" aria-pressed="false">VMC</button>
       <button id="osc-toggle" type="button" aria-pressed="false">VRChat</button>
       <button id="emergency" class="danger" type="button">緊急停止</button>
     </div>
     <details id="settings" lang="ja"><summary id="settings-label">設定</summary>
-  <nav aria-label="セットアップの手順">
+  <nav aria-label="セットアップの手順" data-aria-label="setup-steps">
     <a id="nav-cameras" href="#cameras">① カメラを追加 <span id="badge-cameras" class="badge neutral">未着手</span></a>
     <a id="nav-vr-calibration" href="#vr-calibration">② 校正方法を選ぶ <span id="badge-vr-calibration" class="badge neutral">未着手</span></a>
     <a id="nav-tracking" href="#tracking">③ 追跡 <span id="badge-tracking" class="badge neutral">未着手</span></a>
@@ -82,18 +82,18 @@
     <p id="action-message" role="status" aria-live="polite"></p>
     <h2 id="step-heading" tabindex="-1">① カメラを追加</h2>
     <p id="step-reason" class="step-reason"></p>
-    <section id="welcome" aria-label="はじめに" hidden>
+    <section id="welcome" aria-label="はじめに" data-aria-label="welcome" hidden>
       <h3>接続の準備</h3><p>スマホとPCを同じLANにつなぐ。</p>
       <p id="link-state">スマホ接続のシグナリング: —</p>
     </section>
-    <section id="cameras" aria-label="カメラを追加">
+    <section id="cameras" aria-label="カメラを追加" data-aria-label="add-camera-section">
       <p>カメラを固定し、全身と両耳・手首を映す。</p>
       <p><a id="nav-welcome" href="#welcome">接続の準備とプライバシー <span id="badge-welcome" class="badge neutral">未着手</span></a></p>
       <h3>PC直結USBカメラ</h3>
       <p id="usb-readiness">USB推論の準備: —</p>
       <div id="usb-setup" hidden>
         <p id="usb-download-message" role="status" aria-live="polite">取得状態を確認中…</p>
-        <progress id="usb-download-progress" max="1" aria-label="USB推論環境のダウンロード進捗" hidden></progress>
+        <progress id="usb-download-progress" max="1" aria-label="USB推論環境のダウンロード進捗" data-aria-label="usb-download-progress" hidden></progress>
         <button id="usb-download-retry" type="button" disabled>ダウンロードを再試行</button>
       </div>
       <button id="usb-refresh" type="button">USB一覧を更新</button><p id="usb-message">一覧を取得中…</p><div id="usb-devices"></div>
@@ -107,9 +107,9 @@
       <h3>確認待ち</h3><div id="pending"></div>
         <h3>承認済み端末</h3><p>端末を失効すると接続鍵を更新します。未接続の端末は新しいQRで再ペアリング。</p><div id="devices"></div>
     </section>
-    <section id="vr-calibration" aria-label="VRで校正" hidden>
+    <section id="vr-calibration" aria-label="VRで校正" data-aria-label="vr-calibration-section" hidden>
       <h3>校正方法を選ぶ</h3>
-      <div class="actions" role="group" aria-label="校正方法">
+      <div class="actions" role="group" aria-label="校正方法" data-aria-label="calibration-method">
         <button id="choose-vr" type="button" aria-pressed="true">VRで校正（おすすめ・VRChatへ送るには必要）</button>
         <button id="choose-body" type="button" aria-pressed="false">VRなしで校正（身長を入力）</button>
       </div>
@@ -135,7 +135,7 @@
       <p id="vr-calibration-state" class="chip neutral">校正状態: 確認中</p>
       <p id="vr-calibration-hint" class="guidance" role="status" aria-live="polite">先にカメラを追加してください。</p>
       <div id="vr-calibration-cameras"></div>
-      <progress id="vr-calibration-solving" aria-label="校正を計算中" hidden></progress>
+      <progress id="vr-calibration-solving" aria-label="校正を計算中" data-aria-label="vr-calibration-solving" hidden></progress>
       <p id="vr-calibration-result" role="status" aria-live="polite"></p>
       <p id="vr-calibration-confidence" class="chip neutral" hidden></p>
       <div id="vr-calibration-errors" role="alert"></div>
@@ -148,12 +148,12 @@
     </section>
     <details id="optional-board">
       <summary>精度を上げる（任意）: ボードを使う</summary>
-      <nav aria-label="任意のボード校正">
+      <nav aria-label="任意のボード校正" data-aria-label="optional-board-calibration">
         <a id="nav-board" href="#board">ボードを印刷 <span id="badge-board" class="badge neutral">未着手</span></a>
         <a id="nav-calibration" href="#calibration">内部校正・床のボード <span id="badge-calibration" class="badge neutral">未着手</span></a>
         <a id="nav-alignment" href="#alignment">ボードからVRへ整列 <span id="badge-alignment" class="badge neutral">未着手</span></a>
       </nav>
-    <section id="board" aria-label="ボードを用意" hidden>
+    <section id="board" aria-label="ボードを用意" data-aria-label="board" hidden>
       <h3>ボードを印刷</h3>
       <details><summary>印刷手順</summary><ol><li>定義を保存し、SVGを100 %で印刷する。</li><li>マスとマーカーの実寸を測り、入力して再保存する。</li><li>硬い平面に貼る。</li></ol></details>
       <form id="board-form"><fieldset><legend>ボード定義・実測寸法</legend><div class="form-grid">
@@ -165,7 +165,7 @@
       </div><button type="submit">ボード定義を保存</button></fieldset></form>
       <div class="actions"><button id="board-download" type="button">印刷用SVGを取得</button><a id="board-print" download="calibration-board.svg" hidden>印刷用SVGをダウンロード</a></div>
     </section>
-    <section id="calibration" aria-label="校正" hidden>
+    <section id="calibration" aria-label="校正" data-aria-label="calibration" hidden>
       <p><a href="#preview">取れているか確認 → 3Dプレビュー</a></p>
       <h3>カメラごとにボードを見せる</h3>
       <details><summary>校正手順</summary><ol><li>ボードをかざし、傾きや距離を変える。</li><li>全カメラに見える床へ表向きに置き、動かさない。</li><li>完了ボタンで検証する。</li></ol></details>
@@ -174,7 +174,7 @@
         <form id="profile-form"><fieldset><legend>校正プロファイルJSON</legend><label>対象カメラ<select id="profile-camera" required><option value="">カメラ未取得</option></select></label><label>JSONファイル<input id="profile-file" type="file" accept=".json,application/json" required></label><div class="actions"><button type="submit">JSONを読み込む</button><button id="profile-delete" class="danger" type="button">プロファイルを削除</button></div><p>品質ゲートを通過したプロファイルのみ有効になります。JSON上限は8 KiBです。</p></fieldset></form>
       </details>
     </section>
-    <section id="alignment" aria-label="VR整列" hidden>
+    <section id="alignment" aria-label="VR整列" data-aria-label="alignment" hidden>
       <p class="notice">周囲の安全を確保。VRChatの頭・手首OSCを有効にする。</p>
       <details><summary>詳細な数値</summary><p id="vr-ages">VR入力の鮮度: —</p><p id="alignment-numbers">—</p></details><p id="alignment-result">整列状態: —</p>
       <article class="device-card"><h3>自動整列（実験的）</h3>
@@ -201,10 +201,10 @@ p4 0.2 0.2 0</textarea></label>
       </article>
     </section>
     </details>
-    <section id="tracking" aria-label="トラッキング" hidden>
+    <section id="tracking" aria-label="トラッキング" data-aria-label="tracking-section" hidden>
       <p><a href="#preview">取れているか確認 → 3Dプレビュー</a></p>
       <h3>姿勢と出力</h3><button id="output-toggle" type="button" disabled>出力状態を確認中</button>
-      <p id="accuracy-level" class="chip neutral">精度: —</p><div id="accuracy-regions" class="avatar-source-list" aria-label="部位ごとの追跡状態"></div>
+      <p id="accuracy-level" class="chip neutral">精度: —</p><div id="accuracy-regions" class="avatar-source-list" aria-label="部位ごとの追跡状態" data-aria-label="accuracy-regions"></div>
       <div class="output-grid">
         <article class="device-card"><h3>VRChat (OSC)</h3><p id="osc-state" class="chip neutral">OSC: —</p><p id="osc-target">宛先: 自動検出</p></article>
         <article class="device-card"><h3>VMC</h3><p id="vmc-state" class="chip neutral">停止中</p>
