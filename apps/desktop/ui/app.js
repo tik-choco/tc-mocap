@@ -25,6 +25,7 @@ function startPage() {
   };
   const disable = (control, unavailable) => { control.disabled = Boolean(control.dataset.busy) || unavailable; };
   let locale, actionFailed = false, demoPhase = "demoReady", steamVrPending = false;
+  let demoFailureHint = "";
   const language = $("language");
   const languageKey = "mocap.setup.language";
   let savedLanguage;
@@ -38,7 +39,7 @@ function startPage() {
     locale = copy[language.value];
     document.documentElement.lang = language.value;
     document.title = locale.title;
-    for (const id of ["skip-preview", "demo-calibrate", "preview-details-label", "settings-label",
+    for (const id of ["skip-preview", "preview-details-label", "settings-label",
       "privacy-label", "emergency", "hand-model-label", "hand-model-download", "avatar-waiting"]) set(id, locale[id]);
     if (!previousLocale || $("avatar-status").textContent === previousLocale["avatar-status"])
       set("avatar-status", locale["avatar-status"]);
@@ -132,6 +133,7 @@ function startPage() {
   });
 
   const preview = createPreview({ document, window, request, binaryRequest, avatarFilePrompt: () => locale["avatar-status"],
+    demoFailure: () => demoFailureHint && `${locale.demoFailed} ${locale[demoFailureHint]}`,
     setTimer: setTimeout, clearTimer: clearTimeout, now: () => performance.now() });
   function route(focus = false) {
     const hash = window.location.hash.slice(1);
@@ -176,6 +178,8 @@ function startPage() {
       : action.step === "preview" ? "showPreview" : "trackingCaption";
     const demo = state.status?.demo === true;
     $("demo-calibrate").hidden = !demo;
+    const demoCaption = locale[demoFailureHint ? "demoRetry" : "demo-calibrate"];
+    if ($("demo-calibrate").textContent !== demoCaption) set("demo-calibrate", demoCaption);
     $("next-action-link").hidden = demo;
     const nextMessage = locale[demo ? demoPhase : guidance];
     if ($("next-message").textContent !== nextMessage) set("next-message", nextMessage);
@@ -715,18 +719,27 @@ function startPage() {
     await request("/api/admin/pairing/close", "POST"); state.pairing = { ...state.pairing, pairing_open: false, expires_at_ms: null }; updateInvite();
   });
   bind("usb-refresh", loadUsb);
-  bind("demo-calibrate", async () => {
-    demoPhase = "demoStarting";
-    renderGuidance();
-    try {
-      await request("/api/admin/demo/calibrate", "POST");
-    } catch (error) {
-      demoPhase = "demoFailed";
-      throw error;
-    }
-    preview.refresh();
-    demoPhase = "demoRunning";
-    return locale[demoPhase];
+  const demoControl = $("demo-calibrate");
+  demoControl.addEventListener("click", async () => {
+    if (demoControl.disabled) return;
+    await action(demoControl, async () => {
+      demoPhase = "demoStarting";
+      demoFailureHint = "";
+      renderGuidance();
+      preview.updateSummary();
+      try {
+        await response("/api/admin/demo/calibrate", "POST");
+      } catch (error) {
+        demoPhase = "demoFailed";
+        demoFailureHint = error.status ? "demoServerError" : "demoConnectionError";
+        preview.updateSummary();
+        return "";
+      }
+      preview.refresh();
+      demoPhase = "demoRunning";
+      return locale[demoPhase];
+    });
+    if (demoFailureHint) demoControl.focus();
   });
   bind("usb-download-retry", async () => {
     const result = await request("/api/admin/setup/download", "POST");

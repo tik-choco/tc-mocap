@@ -76,7 +76,7 @@ class Element {
   querySelector() { return this.submit; }
 }
 
-export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, failOncePath = null, previewError = null, previewResponse = previewFixture(), languages = ["ja"], storage = new Map() } = {}) {
+export function pageHarness({ holdStatus = false, statusError = null, holdQr = false, qrError = false, holdPath = null, failPath = null, failOncePath = null, rejectOncePath = null, previewError = null, previewResponse = previewFixture(), languages = ["ja"], storage = new Map() } = {}) {
   const elements = new Map([...html.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"[^>]*>/g)].map(m => {
     const element = new Element(m[1], m[2]); element.hidden = /\shidden(?:\s|>)/.test(m[0]);
     return [m[2], element];
@@ -111,6 +111,10 @@ export function pageHarness({ holdStatus = false, statusError = null, holdQr = f
     fetch: async (path, options) => {
       requests.push({ path, options });
       if (path === holdPath) await new Promise(resolve => { resolveHeld = resolve; });
+      if (path === rejectOncePath) {
+        rejectOncePath = null;
+        throw new TypeError("Failed to fetch");
+      }
       if (path === failPath || path === failOncePath) {
         if (path === failOncePath) failOncePath = null;
         return Response.json({ error: "gate_failed", message: "<b>品質ゲートに不合格</b>" }, { status: 422 });
@@ -534,18 +538,34 @@ test("changing language updates the demo controls and current status without res
   assert.equal(page.requests.filter(request => request.path === "/api/admin/demo/calibrate").length, 1);
 });
 
-test("a failed motion preview can be retried from the demo banner", async () => {
-  const path = "/api/admin/demo/calibrate";
-  const page = pageHarness({ failOncePath: path }), start = page.elements.get("demo-calibrate");
-  page.status.demo = true; await page.poll();
-  await start.emit("click");
-  assert.match(page.elements.get("next-message").textContent, /もう一度お試しください/);
-  await page.poll();
-  assert.equal(start.hidden, false); assert.equal(start.disabled, false);
-  await start.emit("click");
-  assert.equal(page.requests.filter(request => request.path === path).length, 2);
-  assert.match(page.elements.get("next-message").textContent, /3Dプレビューでデモの動き/);
-});
+for (const [language, message, connectionHint, serverHint, retry] of [
+  ["ja", /プレビューを開始できませんでした/, /ローカルサービスに接続できません.*ターミナル/, /ローカルサービスがエラーを返しました.*ターミナル/, "プレビューを再試行"],
+  ["en", /Could not start the preview/, /Could not reach the local service.*terminal/, /local service returned an error.*terminal/, "Retry motion preview"],
+  ["zh-CN", /无法启动预览/, /无法连接到本地服务.*终端/, /本地服务返回错误.*终端/, "重试动作预览"],
+]) {
+  for (const [failure, hint] of [["rejectOncePath", connectionHint], ["failOncePath", serverHint]]) {
+    test(`motion preview failure (${failure}) can be retried in ${language}`, async () => {
+      const path = "/api/admin/demo/calibrate";
+      const page = pageHarness({ languages: [language], [failure]: path });
+      const start = page.elements.get("demo-calibrate"), notice = page.elements.get("preview-state");
+      page.status.demo = true; await page.poll();
+      await start.emit("click");
+      await page.poll();
+      page.draw(100);
+      assert.equal(notice.hidden, false);
+      assert.match(notice.textContent, message);
+      assert.match(notice.textContent, hint);
+      assert.equal(start.textContent, retry);
+      assert.equal(start.hidden, false);
+      assert.equal(start.disabled, false);
+      assert.equal(start.focused, true);
+      await start.emit("click");
+      assert.equal(page.requests.filter(request => request.path === path).length, 2);
+      assert.doesNotMatch(notice.textContent, message);
+      assert.notEqual(start.textContent, retry);
+    });
+  }
+}
 
 test("setup steps stay collapsed beside the preview and board setup remains optional", async () => {
   const page = pageHarness(); await page.poll();
