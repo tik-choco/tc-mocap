@@ -4,6 +4,8 @@
 
 ## 无需摄像头即可体验演示
 
+[在浏览器中试用动作示例](https://tik-choco.github.io/tc-mocap/)。无需摄像头、安装 Rust 或检出仓库。
+
 安装 `rust-toolchain.toml` 指定的 Rust 工具链，然后在仓库根目录运行以下命令。
 
 **首次检出或缺少依赖时：** 联网运行一次以下命令，缓存锁文件指定的 Cargo 依赖。
