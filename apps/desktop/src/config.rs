@@ -252,7 +252,8 @@ pub fn parse_cli(args: impl IntoIterator<Item = String>) -> Result<Cli> {
             config.demo_no_vr = true;
             continue;
         }
-        if arg == "--demo" {
+        // Cargo forwards the extra separator in `cargo demo -- <options>`.
+        if arg == "--demo" || (demo && arg == "--") {
             continue;
         }
         if arg == "--print-config" {

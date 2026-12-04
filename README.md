@@ -15,11 +15,11 @@ cargo fetch --locked
 **Dependencies already cached:** Skip the fetch. Once the cache is ready, launch the demo offline:
 
 ```sh
-cargo run --offline --locked -p mocap-desktop -- --demo --no-open --no-download
+cargo demo
 ```
 
-Open the local URL printed after `Admin:` in your browser and select **Start motion preview** to see
-the synthetic skeleton move.
+The setup page opens in your browser. Select **Start motion preview** to see the synthetic skeleton
+move. If the page does not open automatically, use the local URL printed after `Admin:`.
 No camera, headset, or external receiver is needed.
 
 ## Overview
