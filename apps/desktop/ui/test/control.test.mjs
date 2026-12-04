@@ -489,8 +489,14 @@ test("demo motion starts from the initial screen using the guarded calibration P
   await start.emit("click");
   const request = page.requests.find(r => r.path === "/api/admin/demo/calibrate");
   assert.equal(request.options.method, "POST"); assert.equal(request.options.headers["X-Mocap-Admin"], "1"); assert.equal(request.options.body, undefined);
-  assert.match(page.elements.get("next-message").textContent, /3Dプレビューでデモの動き/);
+  assert.match(page.elements.get("next-message").textContent, /VRChat OSC.*VMC/);
+  assert.equal(setup.hidden, false);
+  assert.equal(setup.href, "#cameras");
   assert.equal(page.elements.get("settings").open, undefined);
+  await setup.emit("click");
+  assert.equal(page.elements.get("settings").open, true);
+  page.window.location.hash = setup.href; await page.window.emit("hashchange");
+  assert.equal(page.elements.get("cameras").hidden, false);
 });
 
 test("setup starts in a supported browser language and remembers an explicit selection", async () => {
@@ -517,6 +523,7 @@ test("changing language updates the demo controls and current status without res
   const page = pageHarness({ holdPath: "/api/admin/demo/calibrate" });
   const selector = page.elements.get("language");
   const start = page.elements.get("demo-calibrate"), status = page.elements.get("next-message");
+  const setup = page.elements.get("next-action-link");
   page.status.demo = true; await page.poll();
   selector.value = "en"; await selector.emit("change");
   assert.equal(page.document.documentElement.lang, "en");
@@ -528,13 +535,20 @@ test("changing language updates the demo controls and current status without res
   assert.equal(page.document.documentElement.lang, "zh-CN");
   assert.equal(start.textContent, "启动动作预览");
   assert.match(status.textContent, /正在准备动作预览/);
+  assert.equal(setup.hidden, true);
   page.releaseHeld(); await starting;
-  assert.match(status.textContent, /动作预览已启动/);
-  selector.value = "en"; await selector.emit("change");
-  assert.match(status.textContent, /Watch the skeleton move/);
-  selector.value = "ja"; await selector.emit("change");
-  assert.equal(page.document.documentElement.lang, "ja");
-  assert.match(status.textContent, /3Dプレビューでデモの動き/);
+  for (const [language, caption, guidance] of [
+    ["zh-CN", "设置摄像头", /添加并校准摄像头.*连接 VRChat 时选择 VRChat OSC.*兼容 VMC 的接收程序时选择 VMC/],
+    ["en", "Camera setup", /add and calibrate your camera.*VRChat OSC for VRChat.*VMC for a VMC-compatible receiver/],
+    ["ja", "カメラのセットアップ", /カメラを追加・校正.*VRChatには VRChat OSC.*VMC対応アプリには VMC/],
+  ]) {
+    selector.value = language; await selector.emit("change");
+    assert.equal(page.document.documentElement.lang, language);
+    assert.match(status.textContent, guidance);
+    assert.equal(setup.hidden, false);
+    assert.equal(setup.textContent, caption);
+    assert.equal(setup.href, "#cameras");
+  }
   assert.equal(page.requests.filter(request => request.path === "/api/admin/demo/calibrate").length, 1);
 });
 
@@ -556,6 +570,7 @@ for (const [language, message, connectionHint, serverHint, retry] of [
       assert.match(notice.textContent, message);
       assert.match(notice.textContent, hint);
       assert.equal(start.textContent, retry);
+      assert.equal(page.elements.get("next-action-link").hidden, true);
       assert.equal(start.hidden, false);
       assert.equal(start.disabled, false);
       assert.equal(start.focused, true);

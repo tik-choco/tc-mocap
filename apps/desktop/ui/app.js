@@ -180,10 +180,11 @@ function startPage() {
     $("demo-calibrate").hidden = !demo;
     const demoCaption = locale[demoFailureHint ? "demoRetry" : "demo-calibrate"];
     if ($("demo-calibrate").textContent !== demoCaption) set("demo-calibrate", demoCaption);
-    $("next-action-link").hidden = demo;
+    $("next-action-link").hidden = demo && demoPhase !== "demoRunning";
     const nextMessage = locale[demo ? demoPhase : guidance];
     if ($("next-message").textContent !== nextMessage) set("next-message", nextMessage);
-    set("next-action-link", locale[caption]); $("next-action-link").href = "#" + action.step;
+    set("next-action-link", locale[demo ? "demoCameraSetup" : caption]);
+    $("next-action-link").href = "#" + (demo ? "cameras" : action.step);
     const details = stepDetails(status, state.pairing);
     set("step-reason", state.currentStep === "preview" ? (bodyCalibrated(status) ? "身体基準で追跡中。" : "VRなしでも2Dを確認できます。") : state.currentStep === "vr-calibration" && state.bodyMode ? bodyCalibrationInstruction(status?.body_calibration) : details[state.currentStep].reason);
     for (const [step, detail] of Object.entries(details)) {
@@ -737,7 +738,7 @@ function startPage() {
       }
       preview.refresh();
       demoPhase = "demoRunning";
-      return locale[demoPhase];
+      return "";
     });
     if (demoFailureHint) demoControl.focus();
   });
