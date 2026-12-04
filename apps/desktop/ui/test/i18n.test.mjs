@@ -1,8 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { copy } from "../copy.js";
 
 const languages = ["ja", "en", "zh-CN"];
+
+test("each static aria-label has a translation in every setup language", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const labels = [...html.matchAll(/<[a-z][^<>]*\saria-label="([^"]+)"[^<>]*>/g)];
+  assert.ok(labels.length > 0);
+  for (const [tag, fallback] of labels) {
+    const key = tag.match(/\sdata-aria-label="([^"]+)"/)?.[1];
+    assert.ok(key, `Missing copy key for ${fallback}`);
+    assert.equal(copy.ja[key], fallback);
+    for (const language of languages) {
+      assert.ok(Object.hasOwn(copy[language], key), `Missing ${language} translation for ${key}`);
+    }
+  }
+});
 
 /** Flatten nested copy objects into dotted key paths, e.g. "cameraState.ok". */
 function entries(value, prefix = "") {

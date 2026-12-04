@@ -34,6 +34,7 @@ function startPage() {
     .map(tag => tag?.toLowerCase().split("-")[0])
     .map(code => code === "zh" ? "zh-CN" : code);
   language.value = [savedLanguage, ...browserLanguages].find(code => Object.hasOwn(copy, code)) ?? "en";
+  const labeledElements = document.querySelectorAll("[data-aria-label]");
   function applyLanguage() {
     const previousLocale = locale;
     locale = copy[language.value];
@@ -43,10 +44,9 @@ function startPage() {
       "privacy-label", "emergency", "hand-model-label", "hand-model-download", "avatar-waiting"]) set(id, locale[id]);
     if (!previousLocale || $("avatar-status").textContent === previousLocale["avatar-status"])
       set("avatar-status", locale["avatar-status"]);
-    for (const id of ["language", "next-action", "camera-chips", "preview", "preview-canvas"])
-      $(id).setAttribute("aria-label", locale[id]);
+    for (const element of labeledElements)
+      element.setAttribute("aria-label", locale[element.dataset.ariaLabel]);
     for (const id of ["settings-label", "privacy-label"]) $(id).setAttribute("lang", language.value);
-    $("output-controls").setAttribute("aria-label", locale.trackingCaption);
   }
   applyLanguage();
   language.addEventListener("change", () => {

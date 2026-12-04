@@ -84,6 +84,15 @@ export function pageHarness({ holdStatus = false, statusError = null, holdQr = f
   for (const element of elements.values()) if (element.tagName === "form") element.submit = element.id === "alignment-form" ? elements.get("contact-start") : new Element("button");
   const document = new Element(); document.hidden = false; document.documentElement = { lang: "ja" };
   document.getElementById = id => elements.get(id); document.createElement = tag => new Element(tag);
+  const labeledElements = [...html.matchAll(/<([a-z][a-z\d]*)\b[^<>]*\sdata-aria-label="([^"]+)"[^<>]*>/g)]
+    .map(([tag, name, key]) => {
+      const id = tag.match(/\sid="([^"]+)"/)?.[1];
+      const element = id ? elements.get(id) : new Element(name);
+      element.dataset.ariaLabel = key;
+      element.setAttribute("aria-label", tag.match(/\saria-label="([^"]+)"/)?.[1]);
+      return element;
+    });
+  document.querySelectorAll = selector => selector === "[data-aria-label]" ? labeledElements : [];
   const requests = [], timers = new Map(), frames = new Map(), revoked = [], blobs = [], formValues = new Map();
   let timerId = 0, inviteNumber = 0, resolveQr, resolveHeld, clockOffset = 0;
   class TestDate extends Date { static now() { return Date.now() + clockOffset; } }
@@ -550,6 +559,23 @@ test("changing language updates the demo controls and current status without res
     assert.equal(setup.href, "#cameras");
   }
   assert.equal(page.requests.filter(request => request.path === "/api/admin/demo/calibrate").length, 1);
+});
+
+test("changing language updates every static setup aria-label", async () => {
+  const page = pageHarness({ languages: ["en"] });
+  const selector = page.elements.get("language");
+  const labels = page.document.querySelectorAll("[data-aria-label]");
+  assert.ok(labels.length > 0);
+  for (const language of ["en", "zh-CN", "ja"]) {
+    if (selector.value !== language) {
+      selector.value = language;
+      await selector.emit("change");
+    }
+    for (const element of labels) {
+      const key = element.dataset.ariaLabel;
+      assert.equal(element["aria-label"], copy[language][key], `${language} label for ${key}`);
+    }
+  }
 });
 
 for (const [language, message, connectionHint, serverHint, retry] of [
