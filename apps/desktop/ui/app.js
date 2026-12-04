@@ -18,6 +18,8 @@ const copy = {
     "camera-chips": "カメラ",
     "cameraState": { ok: "正常", warn: "要確認", bad: "エラー" },
     "preview": "3Dプレビュー",
+    "avatar-status": "128 MiB以下の .vrm を選んでください。",
+    "avatar-waiting": "動きのデータを待っています — 待機姿勢で表示中",
     "preview-canvas": "3D骨格・カメラ配置のプレビュー。矢印キーで回転、プラスとマイナスで拡大縮小、Homeでリセット",
     "demoReady": "カメラやVR機器なしでデモの動きを確認できます。",
     "demoStarting": "デモのプレビューを準備しています…",
@@ -54,6 +56,8 @@ const copy = {
     "camera-chips": "Cameras",
     "cameraState": { ok: "OK", warn: "Check", bad: "Error" },
     "preview": "3D preview",
+    "avatar-status": "Choose a .vrm file up to 128 MiB.",
+    "avatar-waiting": "Waiting for motion data. Showing the idle pose.",
     "preview-canvas": "3D skeleton and camera layout. Use arrow keys to rotate, plus and minus to zoom, and Home to reset.",
     "demoReady": "Start the demo without a camera or VR equipment.",
     "demoStarting": "Preparing motion preview…",
@@ -90,6 +94,8 @@ const copy = {
     "camera-chips": "摄像头",
     "cameraState": { ok: "正常", warn: "需检查", bad: "错误" },
     "preview": "3D 预览",
+    "avatar-status": "请选择不超过 128 MiB 的 .vrm 文件。",
+    "avatar-waiting": "正在等待动作数据，当前显示待机姿势。",
     "preview-canvas": "3D 骨架和摄像头布局。方向键旋转，加号和减号缩放，Home 键重置。",
     "demoReady": "无需摄像头或 VR 设备即可体验演示。",
     "demoStarting": "正在准备动作预览…",
@@ -144,11 +150,14 @@ function startPage() {
     .map(code => code === "zh" ? "zh-CN" : code);
   language.value = [savedLanguage, ...browserLanguages].find(code => Object.hasOwn(copy, code)) ?? "en";
   function applyLanguage() {
+    const previousLocale = locale;
     locale = copy[language.value];
     document.documentElement.lang = language.value;
     document.title = locale.title;
     for (const id of ["skip-preview", "demo-calibrate", "preview-details-label", "settings-label",
-      "privacy-label", "emergency", "hand-model-label", "hand-model-download"]) set(id, locale[id]);
+      "privacy-label", "emergency", "hand-model-label", "hand-model-download", "avatar-waiting"]) set(id, locale[id]);
+    if (!previousLocale || $("avatar-status").textContent === previousLocale["avatar-status"])
+      set("avatar-status", locale["avatar-status"]);
     for (const id of ["language", "next-action", "camera-chips", "preview", "preview-canvas"])
       $(id).setAttribute("aria-label", locale[id]);
     for (const id of ["settings-label", "privacy-label"]) $(id).setAttribute("lang", language.value);
@@ -238,7 +247,8 @@ function startPage() {
     return action(submit, () => callback(Object.fromEntries(new FormData($(id)))));
   });
 
-  const preview = createPreview({ document, window, request, binaryRequest, setTimer: setTimeout, clearTimer: clearTimeout, now: () => performance.now() });
+  const preview = createPreview({ document, window, request, binaryRequest, avatarFilePrompt: () => locale["avatar-status"],
+    setTimer: setTimeout, clearTimer: clearTimeout, now: () => performance.now() });
   function route(focus = false) {
     const hash = window.location.hash.slice(1);
     const requested = hash === "step-heading" ? state.currentStep : hash;

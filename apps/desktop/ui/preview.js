@@ -8,14 +8,16 @@ const previewErrors = {
 };
 
 /** Canvas-only preview. Requests use the page's guarded admin helper. */
-export function createPreview({ document: doc, window: win, request, binaryRequest, setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout, now = () => performance.now() }) {
+export function createPreview({ document: doc, window: win, request, binaryRequest, avatarFilePrompt,
+  setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout, now = () => performance.now() }) {
   const $ = id => doc.getElementById(id), canvas = $("preview-canvas"), section = $("preview");
   let data = normalizePreview(null), orbit = defaultOrbit(), visible = false, running = false;
   let timer = null, animation = null, controller = null, received = null, lastPoll = -Infinity, lastDraw = -Infinity;
   let generation = 0, framed = false, previousWorld = "none", failed = false, unsupported = false;
   const rows = new Map(), pointers = new Map();
   let viewMode = "skeleton", lastAvatarDraw = null;
-  const avatar = createAvatarPanel({ document:doc, window:win, request, binaryRequest, modeChanged:mode => { viewMode = mode; lastAvatarDraw = null; } });
+  const avatar = createAvatarPanel({ document:doc, window:win, request, binaryRequest, avatarFilePrompt,
+    modeChanged:mode => { viewMode = mode; lastAvatarDraw = null; } });
   const active = () => visible && !doc.hidden;
   const reset = () => {
     orbit = data.world === "vr" || data.world === "provisional" ? frameJoints(defaultOrbit(), data.joints) : defaultOrbit();
