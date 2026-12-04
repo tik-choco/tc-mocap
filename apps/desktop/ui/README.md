@@ -133,6 +133,6 @@ Real cameras, VR input, touch devices and hardware accuracy remain unverified.
 Run from the repository root:
 
 ```sh
-node --test apps/desktop/ui/test
+node --test "apps/desktop/ui/test/*.test.mjs"
 node apps/desktop/ui/verify-static.mjs
 ```
