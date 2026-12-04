@@ -56,6 +56,9 @@ beforeEach(async () => {
   vi.resetModules(); vi.useFakeTimers(); vi.clearAllMocks();
   elements = new Map(['page-title', 'language-label', 'language', 'details', 'steps', 'destination-label', 'hands-label', 'camera-limits', 'privacy', 'relay', 'vrchat', 'framing-limit', 'app', 'primary', 'banner', 'title', 'guidance', 'error', 'confirmation', 'calibration', 'preview-area', 'preview', 'skeleton', 'framing', 'connection', 'step-1', 'step-2', 'step-3', 'destination', 'metrics', 'constraints', 'warning', 'qr-help', 'forget', 'hands-enabled'].map(id => [id, new Element()]));
   mocks.status = undefined as unknown as typeof mocks.status;
+  for (const id of ['motion-sample', 'sample-title', 'sample-skeleton', 'sample-play', 'desktop-setup']) {
+    elements.set(id, new Element());
+  }
   mocks.store.mockResolvedValue({ keys: { publicKey: {} }, resume: {} });
   mocks.start.mockResolvedValue(undefined);
   mocks.stop.mockImplementation(() => mocks.update(status()));
@@ -88,6 +91,27 @@ function visibleText() {
   };
   return read(root).replace(/\s+/g, '');
 }
+it('plays bundled skeleton frames and pauses independently of camera capture', () => {
+  const draw = element('sample-skeleton').context.arc;
+  const initial = draw.mock.calls[0];
+  draw.mockClear();
+  const request = vi.fn<(frame: FrameRequestCallback) => number>().mockReturnValue(1);
+  const cancel = vi.fn();
+  vi.stubGlobal('requestAnimationFrame', request);
+  vi.stubGlobal('cancelAnimationFrame', cancel);
+
+  const play = element('sample-play');
+  play.click();
+  expect(play.textContent).toBe('サンプルを一時停止');
+  request.mock.calls[0]![0](performance.now() + 300);
+  expect(draw).toHaveBeenCalled();
+  expect(draw.mock.calls[0]).not.toEqual(initial);
+  expect(mocks.start).not.toHaveBeenCalled();
+
+  play.click();
+  expect(cancel).toHaveBeenCalledWith(1);
+  expect(play.textContent).toBe('サンプルを再生');
+});
 it('keeps the first screen within its text budget', () => {
   const check = () => { expect([...visibleText()].length, visibleText()).toBeLessThanOrEqual(120); };
   check();
@@ -156,7 +180,8 @@ it('requires confirmation before deleting keys', async () => {
   mocks.confirm.mockReturnValue(true); element('forget').click();
   await vi.waitFor(() => expect(mocks.store).toHaveBeenCalledWith('write'));
   expect(element('primary').textContent).toBe('QRを読み取る手順を確認');
-  expect([...visibleText()].length).toBeLessThanOrEqual(120);
+  expect(element('motion-sample').hidden).toBe(false);
+  expect([...visibleText()].length).toBeLessThanOrEqual(160);
 });
 
 it('expires local skeletons and rejects display callbacks after stop', () => {

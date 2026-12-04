@@ -2,6 +2,10 @@ export const languages = ['ja', 'en', 'zh-CN'] as const;
 export type Language = typeof languages[number];
 
 export const copy = {
+  sampleTitle: { ja: "カメラ不要の合成モーション", en: "Camera-free synthetic motion", "zh-CN": "无需摄像头的合成动作" },
+  samplePlay: { ja: "サンプルを再生", en: "Play motion sample", "zh-CN": "播放动作示例" },
+  samplePause: { ja: "サンプルを一時停止", en: "Pause motion sample", "zh-CN": "暂停动作示例" },
+  desktopSetup: { ja: "デスクトップのセットアップ（英語）", en: "Desktop setup", "zh-CN": "桌面端设置（英文）" },
   pageTitle: { ja: "ローカル姿勢カメラ", en: "Local pose camera", "zh-CN": "本地姿态摄像头" },
   language: { ja: "言語", en: "Language", "zh-CN": "语言" },
   confirmation: { ja: "PCと照合する6桁の番号", en: "Six-digit code to match on the PC", "zh-CN": "用于与电脑核对的六位数字" },

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Desktop setup | tc-mocap</title>
+</head>
+<body>
+  <main>
+    <p><a href="./">Back to the motion sample</a></p>
+    <h1>Desktop setup</h1>
+    <ol>
+      <li>Get a copy of the tc-mocap source and install the project's pinned Rust toolchain.</li>
+      <li>From the project root, run <code>cargo fetch --locked</code> while online to cache the dependencies.</li>
+      <li>Run <code>cargo demo</code> to open desktop setup. If it doesn't open automatically, open the local setup URL printed in the terminal.</li>
+      <li>Select <strong>Start motion preview</strong> to try the synthetic skeleton.</li>
+    </ol>
+    <p>To track your own motion on a Windows PC, exit the demo, run <code>cargo run -p mocap-desktop --release --locked --offline -- --open</code>, and select <strong>Add cameras</strong>.</p>
+  </main>
+</body>
+</html>

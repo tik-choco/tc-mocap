@@ -12,6 +12,7 @@ import { drawSkeleton, framing } from './ui/framing';
 import { Capture, type CaptureStatus } from './capture';
 import { privacyBanner } from './status';
 import { readHandsEnabled, saveHandsEnabled } from './settings';
+import { motionSample } from './ui/motion-sample';
 
 // Consume before asynchronous work, storage and service-worker registration.
 let invite: ReturnType<typeof takeInvite>;
@@ -30,6 +31,12 @@ app.innerHTML = `
       <option value="zh-CN" lang="zh-CN">简体中文</option>
     </select>
   </label>
+  <section id="motion-sample" class="state-panel motion-sample" aria-labelledby="sample-title" hidden>
+    <h2 id="sample-title"></h2>
+    <canvas id="sample-skeleton" aria-hidden="true"></canvas>
+    <button id="sample-play" type="button"></button>
+    <a id="desktop-setup" href="./desktop-setup.html" hreflang="en"></a>
+  </section>
   <section class="state-panel" aria-labelledby="title">
     <h2 id="title" role="status"></h2>
     <p id="confirmation" role="status" hidden></p>
@@ -70,6 +77,8 @@ function element<T extends HTMLElement>(id: string): T {
   return value as T;
 }
 const primary = element<HTMLButtonElement>('primary');
+const samplePanel = element('motion-sample');
+const sample = motionSample(element<HTMLCanvasElement>('sample-skeleton'), element<HTMLButtonElement>('sample-play'));
 const canvas = element<HTMLCanvasElement>('skeleton');
 const video = element<HTMLVideoElement>('preview');
 const handsControl = element<HTMLInputElement>('hands-enabled');
@@ -96,6 +105,7 @@ let overlayExpiry: ReturnType<typeof setTimeout> | undefined;
 
 const languageSelect = element<HTMLSelectElement>('language');
 const textBindings = {
+  'sample-title': 'sampleTitle', 'desktop-setup': 'desktopSetup',
   'page-title': 'pageTitle', 'language-label': 'language', details: 'details',
   'step-1': 'scanStep', 'step-2': 'confirmStep', 'step-3': 'startStep',
   'destination-label': 'destination', 'hands-label': 'hands', 'camera-limits': 'cameraLimits',
@@ -109,6 +119,7 @@ function renderLanguage(): void {
   languageSelect.value = language;
   for (const [id, key] of Object.entries(textBindings)) element(id).textContent = copy[key][language];
   for (const [id, key] of Object.entries(ariaBindings)) element(id).setAttribute('aria-label', copy[key][language]);
+  sample.setLanguage(language);
   render();
 }
 languageSelect.addEventListener('change', () => {
@@ -126,6 +137,8 @@ function clearOverlay(): void {
 }
 function render(): void {
   const view = screen(state);
+  samplePanel.hidden = state.linked || state.active || state.starting;
+  if (samplePanel.hidden) sample.pause();
   const translate = (message: string) => localize(message, language);
   element('title').textContent = translate(view.title);
   const qrHelp = element('qr-help');

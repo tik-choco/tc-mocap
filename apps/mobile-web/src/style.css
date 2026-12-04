@@ -14,6 +14,11 @@ p { line-height: 1.65; overflow-wrap: anywhere; }
 .steps [aria-current] { border-color: var(--accent); color: inherit; font-weight: 750; }
 .state-panel { background: var(--surface); border: 1px solid var(--border); border-radius: .85rem; padding: 1rem; }
 .state-panel p:empty { display: none; }
+.motion-sample { margin-bottom: .75rem; }
+.motion-sample h2 { font-size: 1.25rem; }
+.motion-sample canvas { position: static; height: 9rem; background: #10201c; border-radius: .6rem; }
+.motion-sample button { margin: .65rem 0; }
+.motion-sample a { color: inherit; }
 #confirmation { font-size: clamp(2.6rem, 12vw, 4.5rem); font-weight: 800; letter-spacing: .09em; text-align: center; font-variant-numeric: tabular-nums; margin: .6rem 0; }
 #calibration { font-size: 1.4rem; font-weight: 700; }
 .destination { font-size: .9rem; }
