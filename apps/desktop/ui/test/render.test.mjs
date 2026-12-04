@@ -1,8 +1,41 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { number, text, flag, label, trackingMode, cameraCells, boardPayload, alignmentPayload, hint, countdown, stepCompletion, defaultModeIndex, coverageCells, downloadError, downloadProgress, steamVrStatus, steamVrError } from "../format.js";
 import { verifyStatic } from "../verify-static.mjs";
 import { pageHarness } from "./control.test.mjs";
+
+test("empty camera chips show localized guidance and leave the demo preview available", async () => {
+  const page = pageHarness();
+  const cameras = page.status.cameras;
+  page.status.cameras = [];
+  page.status.demo = true;
+  await page.settle();
+  await page.poll();
+  const chips = page.elements.get("camera-chips");
+  const language = page.elements.get("language");
+  const stylesheet = await readFile(new URL("../style.css", import.meta.url), "utf8");
+  assert.doesNotMatch(stylesheet, /\.camera-chips\s*>\s*p\s*\{[^}]*display:\s*none/);
+
+  for (const [code, expected] of [
+    ["ja", "カメラが接続されていません。 カメラを追加してください。"],
+    ["en", "No camera is connected. Add a camera."],
+    ["zh-CN", "尚未连接摄像头。 请添加摄像头。"],
+  ]) {
+    language.value = code;
+    await language.emit("change");
+    const [empty] = chips.children;
+    assert.equal(empty.hidden, false);
+    assert.equal(empty.textContent, expected);
+    assert.equal(empty.children[0].href, "#cameras");
+    assert.equal(page.elements.get("demo-calibrate").hidden, false);
+  }
+
+  page.status.cameras = cameras;
+  await page.poll();
+  assert.equal(chips.children[0].hidden, true);
+  assert.equal(chips.querySelectorAll("a").at(-1).hidden, false);
+});
 
 test("the avatar file prompt and waiting announcement follow the page language", async () => {
   const messages = {

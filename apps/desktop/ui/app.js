@@ -31,6 +31,7 @@ const copy = {
     "pairing": "スマホの番号を確認してください。",
     "checkCamera": "カメラを確認してください。",
     "addCamera": "カメラを追加してください。",
+    "noCamera": "カメラが接続されていません。",
     "calibrate": "校正を進めてください。",
     "motion": "動きを確認できます。",
     "tracking": "追跡中です。",
@@ -69,6 +70,7 @@ const copy = {
     "pairing": "Confirm the code on your phone.",
     "checkCamera": "Check your cameras.",
     "addCamera": "Add a camera.",
+    "noCamera": "No camera is connected.",
     "calibrate": "Continue calibration.",
     "motion": "Motion is available to preview.",
     "tracking": "Tracking is active.",
@@ -107,6 +109,7 @@ const copy = {
     "pairing": "请确认手机上的验证码。",
     "checkCamera": "请检查摄像头。",
     "addCamera": "请添加摄像头。",
+    "noCamera": "尚未连接摄像头。",
     "calibrate": "请继续校准。",
     "motion": "可以预览动作。",
     "tracking": "正在追踪。",
@@ -525,7 +528,18 @@ function startPage() {
       row.root.title = `${label(camera.state)} · ${number(camera.capture_fps, "fps")} · ${number(camera.freshness_ms, "ms")}`;
       row.root.setAttribute("aria-label", `${row.name.textContent}: ${row.statusLabel.textContent}`);
     });
-    views.get("camera-chips").empty.hidden = true;
+    const { empty } = views.get("camera-chips");
+    if (cameras.length === 0) {
+      const message = locale.noCamera + " ";
+      const caption = locale.addCamera;
+      if (empty.textContent !== message + caption) {
+        const link = node("a", caption);
+        link.href = "#cameras";
+        link.addEventListener("click", () => { $("settings").open = true; });
+        empty.textContent = message;
+        empty.append(link);
+      }
+    }
   }
   function renderStatus(status) {
     for (const row of state.usbRows) { row.started = false; row.stopped = false; }

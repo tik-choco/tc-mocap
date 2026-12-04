@@ -9,7 +9,7 @@ details { border-top: 1px solid #bdcfd2; margin-top: 1rem; }
 #next-action { background: #e5f3f1; border: 1px solid #438980; border-radius: 12px; padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 #next-action p { margin: 0; }
 .camera-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; }
-.camera-chips > p { display: none; }
+.camera-chips > p { margin: 0; }
 .camera-chip { display: inline-flex; align-items: center; gap: .5rem; color: inherit; border: 1px solid #78989e; border-radius: 99px; padding: .35rem .75rem; text-decoration: none; min-height: 44px; }
 .camera-dot { width: .65rem; height: .65rem; border-radius: 50%; background: #b67c00; }
 .camera-dot.ok { background: #158057; }
