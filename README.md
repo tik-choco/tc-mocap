@@ -2,9 +2,13 @@
 
 [日本語 README](README.ja.md) · [简体中文 README](README.zh.md)
 
-## Try the camera-free demo
+## Choose how to get started
 
-[Try the motion sample in your browser](https://tik-choco.github.io/tc-mocap/). No camera, Rust installation, or repository checkout is needed.
+- **Browser sample.** [Try the motion sample in your browser](https://tik-choco.github.io/tc-mocap/). No camera, Rust installation, or repository checkout is needed.
+- **Local demo.** Follow the [local demo steps](#run-the-local-demo) with a repository checkout and the Rust toolchain pinned in `rust-toolchain.toml`. Internet access is needed to fetch dependencies if they aren't cached. No camera, headset, or external receiver is needed.
+- **Real-camera tracking.** See [Getting started](#getting-started) for setup with a USB camera or phone and the pinned Rust toolchain. The initial target is Quest 3 with VRChat on Windows 11 x64. This setup is experimental and real-hardware acceptance is unverified.
+
+### Run the local demo
 
 Install the Rust toolchain specified in `rust-toolchain.toml` and run the commands below from the repository root.
 
