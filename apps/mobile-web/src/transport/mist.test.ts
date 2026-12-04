@@ -22,13 +22,15 @@ beforeEach(async () => {
   await transport.start();
 });
 afterEach(() => { transport.stop(); vi.useRealTimers(); vi.unstubAllGlobals(); });
-it('uses the private derived PSK and verifies the exact key plus empty ICE constraints', () => {
+it('uses Nostr auto mode, the private derived PSK and empty ICE', () => {
   const config = JSON.parse(mocks.config.mock.calls[0][1]);
   expect(config.iceServers).toEqual([]);
+  expect(config.signaling.mode).toBe('nostr_auto');
   expect(config.signaling.nostr).toMatchObject({ relays: [], inviteSalt: 'tc-mocap-v2', inviteCode: psk });
   expect(config.signaling.nostr.inviteCode).not.toContain('public');
   expect(() => verifyConfig(JSON.stringify(config), psk)).not.toThrow();
   for (const invalid of [{ ...config, iceServers: [{ urls: ['stun:example.com'] }] },
+    { ...config, signaling: { ...config.signaling, mode: 'nostr' } },
     { ...config, storageSpatialDecayEnabled: true }, makeMistConfig('x'.repeat(43)), MIST_CONFIG, {}])
     expect(() => verifyConfig(JSON.stringify(invalid), psk)).toThrow();
   expect(() => makeMistConfig('public')).toThrow();

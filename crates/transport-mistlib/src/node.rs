@@ -172,8 +172,8 @@ unsafe extern "C" fn callback(
     if !matches!(
         kind,
         mistlib::EVENT_RAW
-            | mistlib::EVENT_JOIN
-            | mistlib::EVENT_LEAVE
+            | mistlib::EVENT_PEER_CONNECTED
+            | mistlib::EVENT_PEER_DISCONNECTED
             | mistlib::EVENT_ALL_CONNECTIONS_LOST
     ) {
         return;
@@ -439,10 +439,12 @@ async fn direct_peers(room: &str) -> HashSet<String> {
 
 fn map_event(event: Inbound, peers: &HashSet<String>) -> Option<RawEvent> {
     match event.kind {
-        mistlib::EVENT_JOIN if peers.contains(&event.peer) => Some(RawEvent::PeerConnected {
-            peer_id: event.peer,
-        }),
-        mistlib::EVENT_LEAVE => Some(RawEvent::PeerDisconnected {
+        mistlib::EVENT_PEER_CONNECTED if peers.contains(&event.peer) => {
+            Some(RawEvent::PeerConnected {
+                peer_id: event.peer,
+            })
+        }
+        mistlib::EVENT_PEER_DISCONNECTED => Some(RawEvent::PeerDisconnected {
             peer_id: event.peer,
         }),
         mistlib::EVENT_RAW if peers.contains(&event.peer) && event.bytes.len() <= 65536 => {
@@ -593,11 +595,14 @@ mod tests {
             bytes,
         };
         assert!(matches!(
-            map_event(event(mistlib::EVENT_JOIN, "peer", vec![]), &peers),
+            map_event(event(mistlib::EVENT_PEER_CONNECTED, "peer", vec![]), &peers),
             Some(RawEvent::PeerConnected { .. })
         ));
         assert!(matches!(
-            map_event(event(mistlib::EVENT_LEAVE, "peer", vec![]), &HashSet::new()),
+            map_event(
+                event(mistlib::EVENT_PEER_DISCONNECTED, "peer", vec![]),
+                &HashSet::new()
+            ),
             Some(RawEvent::PeerDisconnected { .. })
         ));
         assert!(map_event(event(mistlib::EVENT_RAW, "stranger", vec![1]), &peers).is_none());

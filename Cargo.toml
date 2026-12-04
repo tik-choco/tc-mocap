@@ -94,8 +94,12 @@ approx = "0.5"
 ring = "0.17"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 windows-core = "0.62"
-# mistlib v0.6.4 (native WebRTC/Nostr), pinned independently of the PWA's npm dependency.
-mistlib-native = { git = "https://github.com/tik-choco-lab/mistlib", rev = "0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8" }
+# mistlib v0.7.3-beta.6 adds localhost-first Nostr signaling.
+mistlib-native = { git = "https://github.com/tik-choco-lab/mistlib", rev = "1ec92952ca7b674ef78fd3241bb151017876e747" }
+
+[patch.crates-io]
+# Cargo only applies patches from the root workspace. Use mistlib's SCTP patch.
+webrtc-sctp = { git = "https://github.com/tik-choco-lab/mistlib", rev = "1ec92952ca7b674ef78fd3241bb151017876e747" }
 
 [profile.release]
 debug = 1

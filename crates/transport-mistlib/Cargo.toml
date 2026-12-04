@@ -20,6 +20,7 @@ bytes.workspace = true
 tokio.workspace = true
 rand.workspace = true
 mistlib-native.workspace = true
+url = "2"
 
 [dev-dependencies]
 tokio-tungstenite.workspace = true
