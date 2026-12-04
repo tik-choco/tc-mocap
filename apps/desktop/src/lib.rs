@@ -99,6 +99,17 @@ impl IntoResponse for Error {
     }
 }
 
+/// Format the Admin URL and include setup instructions when opening it manually.
+pub fn admin_startup_message(url: &str, open: bool) -> String {
+    let mut message = format!("Admin: {url}");
+    if !open {
+        message.push_str(
+            "\nOpen the Admin URL in your browser. In demo mode, select Start motion preview.",
+        );
+    }
+    message
+}
+
 /// Running local listeners and dedicated workers; explicit stop joins owned threads.
 pub struct Desktop {
     server: Option<ServerHandle>,

@@ -1,5 +1,5 @@
 use mocap_desktop::{
-    Desktop,
+    Desktop, admin_startup_message,
     config::{Cli, HELP, parse_cli},
 };
 
@@ -36,8 +36,9 @@ async fn run() -> mocap_desktop::Result<()> {
             config.save()?;
             let app = Desktop::start(*config).await?;
             let admin_url = format!("http://{}/", app.admin_addr);
-            println!("Admin: {admin_url}");
-            if open.unwrap_or(first_run) {
+            let open = open.unwrap_or(first_run);
+            println!("{}", admin_startup_message(&admin_url, open));
+            if open {
                 open_browser(&admin_url);
             }
             tracing::info!("local tracking service started");
