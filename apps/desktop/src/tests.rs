@@ -792,6 +792,7 @@ async fn signaling_failure_keeps_loopback_admin_available() {
         for (path, content_type) in [
             ("/", "text/html"),
             ("/app.js", "javascript"),
+            ("/copy.js", "text/javascript; charset=utf-8"),
             ("/avatar.js", "text/javascript; charset=utf-8"),
             ("/retarget.js", "text/javascript; charset=utf-8"),
             ("/vendor/vrm-runtime.js", "text/javascript; charset=utf-8"),

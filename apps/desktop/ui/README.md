@@ -50,8 +50,13 @@ calibration, and a perspective 3D skeleton after calibration. `view3d.js` contai
 pure geometry, quality styling and summary helpers; `preview.js` owns canvas
 rendering and interactions. Both modules are embedded and served at
 `/view3d.js` and `/preview.js` with a JavaScript MIME type by the desktop listener,
-alongside `/app.js` and `/format.js`. A backend without the preview
+alongside `/app.js`, `/copy.js` and `/format.js`. A backend without the preview
 endpoint shows a short unsupported message on HTTP 404.
+
+UI copy for Japanese, English and Simplified Chinese lives in `copy.js`.
+`test/i18n.test.mjs` fails if a language is missing a key (nested keys
+included) or has an empty string, so add every new string in all three
+languages.
 
 The preview also accepts one local `.vrm` file, up to 128 MiB. The file is stored
 only on this PC through guarded binary `PUT /api/admin/avatar`, restored using

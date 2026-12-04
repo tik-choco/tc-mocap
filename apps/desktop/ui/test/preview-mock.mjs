@@ -6,7 +6,7 @@ import { previewFixture, provisionalFixture } from "./preview-fixture.mjs";
 const port = Number(process.argv[2] || 17643), scene = process.argv[3] || "board_floor";
 let world = ["none", "vr", "board_floor"].includes(scene) ? scene : "board_floor";
 const files = { "/": ["index.html", "text/html"], "/app.js": ["app.js", "text/javascript"],
-  "/format.js": ["format.js", "text/javascript"], "/preview.js": ["preview.js", "text/javascript"],
+  "/copy.js": ["copy.js", "text/javascript"], "/format.js": ["format.js", "text/javascript"], "/preview.js": ["preview.js", "text/javascript"],
   "/view3d.js": ["view3d.js", "text/javascript"], "/style.css": ["style.css", "text/css"],
   "/avatar.js": ["avatar.js", "text/javascript"], "/retarget.js": ["retarget.js", "text/javascript"],
   "/vendor/vrm-runtime.js": ["vendor/vrm-runtime.js", "text/javascript"] };
