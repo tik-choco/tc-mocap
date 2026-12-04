@@ -131,6 +131,7 @@ export function inspectAvatarBytes(bytes) {
 
 /** Owns the optional VRM view; the runtime is imported only on explicit opening. */
 export function createAvatarPanel({ document:doc, window:win, request, binaryRequest, modeChanged = () => {},
+  avatarFilePrompt = () => "128 MiB以下の .vrm を選んでください。",
   loadRuntime = () => import('./vendor/vrm-runtime.js'), createView = createAvatarView, now = () => globalThis.performance.now() }) {
   const $ = id => doc.getElementById(id), host = $("avatar-view");
   const updateSources = createAvatarSourceUpdater(Object.fromEntries(Object.keys(REGION_LABELS).map(region=>[region,$(`avatar-source-${region}`)])));
@@ -149,7 +150,7 @@ export function createAvatarPanel({ document:doc, window:win, request, binaryReq
     $("preview-help").hidden = mode === "vrm"; $("preview-legend").hidden = mode === "vrm";
   }
   function dispose() { loadId++; controller?.abort(); controller = null; view?.dispose(); view = null; opening = false; $("avatar-waiting").hidden = false; }
-  function skeleton() { dispose(); mode = "skeleton"; controls(); modeChanged(mode); status(info?.present ? "骨格表示です。「VRM」で動きを確認できます。" : "128 MiB以下の .vrm を選んでください。"); }
+  function skeleton() { dispose(); mode = "skeleton"; controls(); modeChanged(mode); status(info?.present ? "骨格表示です。「VRM」で動きを確認できます。" : avatarFilePrompt()); }
   async function refreshInfo() {
     try {
       info = await request("/api/admin/avatar/info"); infoLoaded = true;

@@ -2,6 +2,32 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { number, text, flag, label, trackingMode, cameraCells, boardPayload, alignmentPayload, hint, countdown, stepCompletion, defaultModeIndex, coverageCells, downloadError, downloadProgress, steamVrStatus, steamVrError } from "../format.js";
 import { verifyStatic } from "../verify-static.mjs";
+import { pageHarness } from "./control.test.mjs";
+
+test("the avatar file prompt and waiting announcement follow the page language", async () => {
+  const messages = {
+    en: ["Choose a .vrm file up to 128 MiB.", "Waiting for motion data. Showing the idle pose."],
+    "zh-CN": ["请选择不超过 128 MiB 的 .vrm 文件。", "正在等待动作数据，当前显示待机姿势。"],
+  };
+  for (const language of Object.keys(messages)) {
+    const { elements } = pageHarness({ languages: [language] });
+    const selector = elements.get("language");
+    const status = elements.get("avatar-status");
+    const waiting = elements.get("avatar-waiting");
+    const checkMessages = code => {
+      for (const [index, element] of [status, waiting].entries()) {
+        assert.doesNotMatch(element.textContent, /[\p{Script=Hiragana}\p{Script=Katakana}]/u);
+        assert.equal(element.textContent, messages[code][index]);
+      }
+    };
+    checkMessages(language);
+    await elements.get("avatar-skeleton").emit("click");
+    checkMessages(language);
+    selector.value = language === "en" ? "zh-CN" : "en";
+    await selector.emit("change");
+    checkMessages(selector.value);
+  }
+});
 
 test("missing or nonfinite measurements remain unavailable, while zero stays zero", () => {
   for (const value of [null, undefined, NaN, Infinity, -Infinity, "1"]) assert.equal(number(value, "ms"), "—");
