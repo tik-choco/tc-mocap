@@ -6,3 +6,4 @@ import "./view3d.test.mjs";
 import "./retarget.test.mjs";
 import "./avatar.test.mjs";
 import "./detail.test.mjs";
+import "./i18n.test.mjs";

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import * as helpers from "../format.js";
+import { copy } from "../copy.js";
 import { createPreview } from "../preview.js";
 import { previewFixture } from "./preview-fixture.mjs";
 import { visibleText } from "./visible-text.mjs";
@@ -102,7 +103,7 @@ export function pageHarness({ holdStatus = false, statusError = null, holdQr = f
   window.confirm = () => true;
   window.requestAnimationFrame = callback => { const id = ++timerId; frames.set(id, callback); return id; };
   window.cancelAnimationFrame = id => frames.delete(id);
-  const context = { ...helpers, createPreview, document, window, navigator: { languages },
+  const context = { ...helpers, copy, createPreview, document, window, navigator: { languages },
     URL: { createObjectURL: blob => { blobs.push(blob); return `blob:asset-${blobs.length}`; }, revokeObjectURL: url => revoked.push(url) },
     Headers, AbortSignal, AbortController, TextEncoder, Date: TestDate, performance: { now: () => clockOffset },
     FormData: class { constructor(form) { return new Map(Object.entries(formValues.get(form.id) ?? {})); } },
