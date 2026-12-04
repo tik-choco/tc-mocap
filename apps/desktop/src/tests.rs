@@ -23,6 +23,15 @@ use std::{
     path::PathBuf,
     time::Instant,
 };
+
+#[test]
+fn admin_startup_message_guides_manual_browser_opening() {
+    let url = "http://127.0.0.1:8080/";
+    let message = admin_startup_message(url, false);
+    assert!(message.contains(url));
+    assert!(message.contains("Open the Admin URL in your browser"));
+    assert!(message.contains("Start motion preview"));
+}
 use tokio::sync::mpsc;
 
 pub(crate) struct Directory(pub(crate) PathBuf);
