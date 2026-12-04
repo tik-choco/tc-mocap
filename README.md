@@ -22,6 +22,9 @@ The setup page opens in your browser. Select **Start motion preview** to see the
 move. If the page does not open automatically, use the local URL printed after `Admin:`.
 No camera, headset, or external receiver is needed.
 
+To track with your own camera, exit the demo and follow [Getting started](#getting-started) to add
+and calibrate your camera. Choose **VRChat OSC** for VRChat or **VMC** for a VMC-compatible receiver.
+
 ## Overview
 
 Camera full-body tracking for VR, initially targeting Quest 3 + VRChat on Windows 11 x64.
