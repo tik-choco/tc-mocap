@@ -37,6 +37,16 @@ test("empty camera chips show localized guidance and leave the demo preview avai
   assert.equal(chips.querySelectorAll("a").at(-1).hidden, false);
 });
 
+test("the 3D preview canvas fits narrow screens and keeps its aspect ratio", async () => {
+  const stylesheet = await readFile(new URL("../style.css", import.meta.url), "utf8");
+  const rule = stylesheet.match(/#preview-canvas\s*\{([^}]*)\}/);
+  assert.ok(rule, "missing preview canvas rule");
+  for (const declaration of [/display:\s*block/, /width:\s*100%/, /max-width:\s*960px/,
+    /height:\s*auto/, /aspect-ratio:\s*2\s*\/\s*1/]) {
+    assert.match(rule[1], new RegExp(`(?:^|;)\\s*${declaration.source}\\s*(?:;|$)`));
+  }
+});
+
 test("the avatar file prompt and waiting announcement follow the page language", async () => {
   const messages = {
     en: ["Choose a .vrm file up to 128 MiB.", "Waiting for motion data. Showing the idle pose."],
