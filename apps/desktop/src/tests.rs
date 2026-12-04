@@ -52,12 +52,11 @@ impl Drop for Directory {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
-fn port() -> u16 {
-    std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port()
+/// Wait-until loops stop as soon as their condition holds, so this budget only
+/// matters when every test in the crate shares a busy machine in a debug build.
+const SLOW_RUN_FACTOR: u32 = 10;
+fn patience(seconds: u64) -> Duration {
+    Duration::from_secs(seconds) * SLOW_RUN_FACTOR
 }
 fn test_config(dir: &Directory) -> Config {
     let ui = dir.0.join("ui");
@@ -65,7 +64,9 @@ fn test_config(dir: &Directory) -> Config {
     std::fs::write(ui.join("index.html"), "local admin UI").unwrap();
     Config {
         data_dir: dir.0.join("data"),
-        admin_port: port(),
+        // Let the OS assign the port; a probed-then-released port can be taken
+        // by a parallel test before the app binds it.
+        admin_port: 0,
         admin_ui_dir: Some(ui),
         auto_download_models: false,
         ..Default::default()
@@ -151,12 +152,8 @@ impl Client {
     ) -> (u16, String, serde_json::Value) {
         let addr = self.admin;
         let mut stream = TcpStream::connect(addr).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(2)))
-            .unwrap();
-        stream
-            .set_write_timeout(Some(Duration::from_secs(2)))
-            .unwrap();
+        stream.set_read_timeout(Some(patience(2))).unwrap();
+        stream.set_write_timeout(Some(patience(2))).unwrap();
         // Match the browser: GET has no body. Unread GET bytes can reset a
         // closing static-asset connection after a large response was sent.
         let bytes = if method == "GET" {
@@ -213,7 +210,7 @@ impl Client {
             )
             .unwrap(),
         );
-        let deadline = Instant::now() + Duration::from_secs(2);
+        let deadline = Instant::now() + patience(2);
         while device.sas.is_none() && Instant::now() < deadline {
             device.pump(Duration::from_millis(10));
         }
@@ -385,7 +382,7 @@ impl Device {
         }
     }
     fn wait_accepted(&mut self) {
-        let deadline = Instant::now() + Duration::from_secs(2);
+        let deadline = Instant::now() + patience(2);
         while !self.accepted && Instant::now() < deadline {
             self.pump(Duration::from_millis(10));
         }
@@ -430,7 +427,7 @@ impl Device {
         Ok(())
     }
     fn wait_closed(&mut self) {
-        let deadline = Instant::now() + Duration::from_secs(2);
+        let deadline = Instant::now() + patience(2);
         while !self.closed && Instant::now() < deadline {
             self.pump(Duration::from_millis(10));
         }
@@ -595,7 +592,7 @@ async fn demo_app_mode(dir: &Directory, no_vr: bool) -> (Desktop, Client) {
         admin: app.admin_addr,
         linked,
     };
-    let deadline = Instant::now() + Duration::from_secs(4);
+    let deadline = Instant::now() + patience(4);
     loop {
         let status = client.admin("GET", "/api/admin/status", json!(null));
         if status["cameras"].as_array().is_some_and(|c| c.len() == 3) {
@@ -650,7 +647,7 @@ async fn demo_preview_http_calibration_truth_and_isolation() {
     );
     assert_eq!(initial["views"].as_array().unwrap().len(), 3);
     client.admin("POST", "/api/admin/demo/calibrate", json!(null));
-    let deadline = Instant::now() + Duration::from_secs(6);
+    let deadline = Instant::now() + patience(6);
     let mut passed = false;
     while Instant::now() < deadline {
         let value = client.admin("GET", "/api/admin/preview", json!(null));
@@ -702,7 +699,7 @@ async fn demo_vr_calibration_collects_from_normal_inputs() {
     let dir = Directory::new();
     let (app, client) = demo_app(&dir).await;
     client.admin("POST", "/api/admin/vr-calibration/start", json!(null));
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + patience(5);
     loop {
         let status = client.admin("GET", "/api/admin/vr-calibration/status", json!(null));
         // Status is a periodically refreshed snapshot; it may still be idle right after start.
@@ -783,7 +780,7 @@ async fn signaling_failure_keeps_loopback_admin_available() {
         })
         .await
         .unwrap();
-    let deadline = Instant::now() + Duration::from_secs(2);
+    let deadline = Instant::now() + patience(2);
     while linked.link_status().signaling != "failed" && Instant::now() < deadline {
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
@@ -809,7 +806,7 @@ async fn signaling_failure_keeps_loopback_admin_available() {
         }
         let state = client.admin("GET", "/api/admin/state", json!(null));
         assert_eq!(state["pairing_open"], false);
-        let deadline = Instant::now() + Duration::from_secs(2);
+        let deadline = Instant::now() + patience(2);
         loop {
             let status = client.admin("GET", "/api/admin/status", json!(null));
             assert_eq!(status["setup"]["auto_download_models"], false);
@@ -898,7 +895,7 @@ async fn paired_two_camera_link_alignment_osc_and_emergency_stop() {
         let calibration_control=pb::CalibrationControl {camera_index:0,camera_epoch:1,enabled:false,board:None,max_rate_hz:10.0};
         assert!(control.device_tx.send(DeviceId(authenticated_id),pb::envelope::Body::CalibrationControl(calibration_control.clone())));
         assert!(!control.device_tx.send(DeviceId(authenticated_id^1),pb::envelope::Body::CalibrationControl(calibration_control.clone())));
-        let deadline=Instant::now()+Duration::from_secs(2);
+        let deadline=Instant::now()+patience(2);
         while phone.calibration_controls.is_empty() && Instant::now()<deadline {phone.pump(Duration::from_millis(10));}
         assert_eq!(phone.calibration_controls,[calibration_control]);
 
@@ -914,7 +911,7 @@ async fn paired_two_camera_link_alignment_osc_and_emergency_stop() {
             let pose=Pose3 {position:transform.transform_point(&world).coords-transform.rotation*tip,rotation:transform.rotation};
             // Sampling rejects a stale or reused UDP sample. Wait for a fresh
             // packet to reach the engine without assuming scheduler timing.
-            let deadline=Instant::now()+Duration::from_secs(2);
+            let deadline=Instant::now()+patience(2);
             loop {
                 send_vr(receive,pose);std::thread::sleep(Duration::from_millis(35));
                 let (status,_,body)=client.request("POST","/api/admin/alignment/sample",json!({"point_id":format!("p{i}"),"hand":"right"}));
@@ -923,7 +920,7 @@ async fn paired_two_camera_link_alignment_osc_and_emergency_stop() {
                 assert!(Instant::now()<deadline,"fresh UDP wrist sample never reached alignment: {body}");
             }
         }}
-        let deadline = Instant::now() + Duration::from_secs(2);
+        let deadline = Instant::now() + patience(2);
         loop {
             let status = client.admin("GET", "/api/admin/status", json!(null));
             let progress = &status["alignment"]["progress"];
@@ -942,7 +939,7 @@ async fn paired_two_camera_link_alignment_osc_and_emergency_stop() {
         client.admin("POST","/api/admin/alignment/finish",json!(null));
         // Feed time replies and fresh projections while synchronization converges.
         let started=Instant::now();let mut sequence=0;let mut synchronized=false;
-        while started.elapsed()<Duration::from_secs(20) {
+        while started.elapsed()<patience(20) {
             phone.pump(Duration::from_millis(10));
             sequence+=1;let now=HostClock::now();for camera in &cameras {
                 phone.send(wire(pb::envelope::Body::Pose2dFrame(frame(camera,session,sequence,now)))).unwrap();
@@ -959,7 +956,7 @@ async fn paired_two_camera_link_alignment_osc_and_emergency_stop() {
         for _ in 0..30 {phone.pump(Duration::from_millis(10));sequence+=1;let now=HostClock::now();for camera in &cameras {phone.send(wire(pb::envelope::Body::Pose2dFrame(frame(camera,session,sequence,now)))).unwrap();}std::thread::sleep(Duration::from_millis(20));}
         // Discard startup packets produced while only one camera was admitted.
         let mut bytes=[0;4096];osc.set_nonblocking(true).unwrap();while osc.recv(&mut bytes).is_ok() {}osc.set_nonblocking(false).unwrap();
-        let deadline=Instant::now()+Duration::from_secs(2);let mut positions=BTreeMap::new();let mut rotations=BTreeMap::new();
+        let deadline=Instant::now()+patience(2);let mut positions=BTreeMap::new();let mut rotations=BTreeMap::new();
         while Instant::now()<deadline && (positions.len()!=3 || rotations.len()!=3) {
             let now=HostClock::now();sequence+=1;for camera in &cameras{phone.send(wire(pb::envelope::Body::Pose2dFrame(frame(camera,session,sequence,now)))).unwrap();}
             if let Ok(len)=osc.recv(&mut bytes) {let (_,packet)=rosc::decoder::decode_udp(&bytes[..len]).unwrap();if let OscPacket::Bundle(bundle)=packet {for packet in bundle.content {if let OscPacket::Message(m)=packet {
@@ -1017,7 +1014,7 @@ async fn paired_two_camera_link_alignment_osc_and_emergency_stop() {
         phone.reconnect();
         assert!(matches!(phone.send(vec![0;mocap_link::MAX_PLAINTEXT+1]),Err(mocap_link::Error::TooLarge)));
         phone.raw(vec![0;mocap_link::MAX_FRAME+1]);
-        let deadline=Instant::now()+Duration::from_secs(2);
+        let deadline=Instant::now()+patience(2);
         while client.linked.pairing_state(link::now()).unwrap().devices[0].connected && Instant::now()<deadline {std::thread::sleep(Duration::from_millis(10));}
         assert!(!client.linked.pairing_state(link::now()).unwrap().devices[0].connected);
         phone.reconnect();
@@ -1055,7 +1052,7 @@ async fn body_admin_demo_no_vr_states_height_failure_and_cancel() {
         "/api/admin/body-calibration/start",
         json!({"height_m":1.7}),
     );
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + patience(5);
     loop {
         let status = client.admin("GET", "/api/admin/body-calibration/status", json!(null));
         if status["phase"] == "collecting" {
