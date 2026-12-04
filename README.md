@@ -12,7 +12,7 @@
 
 Install the Rust toolchain specified in `rust-toolchain.toml` and run the commands below from the repository root.
 
-**Fresh checkout or missing dependencies:** With internet access, run this once to cache the locked Cargo dependencies.
+**Missing dependencies:** With internet access, run this once to cache the locked Cargo dependencies.
 
 ```sh
 cargo fetch --locked
