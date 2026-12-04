@@ -187,7 +187,7 @@ $env:CARGO_TARGET_DIR='target/build'
 npm --prefix apps/mobile-web run typecheck
 npm --prefix apps/mobile-web test
 npm --prefix apps/mobile-web run build
-node --test apps/desktop/ui/test
+node --test "apps/desktop/ui/test/*.test.mjs"
 node apps/desktop/ui/verify-static.mjs
 node --test scripts/test
 node scripts/link-interop.mjs

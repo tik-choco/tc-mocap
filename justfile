@@ -40,11 +40,11 @@ lint: web-deps
     cargo clippy --workspace --all-targets -- -D warnings
     npm --prefix apps/mobile-web run typecheck
 
-# Unit tests (Rust + PWA)
+# Unit tests (Rust + PWA + desktop UI)
 unit: web-deps
     cargo test --workspace
     npm --prefix apps/mobile-web test
-    node --test apps/desktop/ui/test
+    node --test "apps/desktop/ui/test/*.test.mjs"
 
 # Protocol golden tests (Rust encoder and TypeScript decoder)
 protocol-golden: web-deps
