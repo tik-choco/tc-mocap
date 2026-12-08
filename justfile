@@ -70,3 +70,6 @@ benchmark:
 package-offline: web-deps
     npm --prefix apps/mobile-web run build
     just release
+
+# Checks run by automation before pushing
+ci: build lint unit
