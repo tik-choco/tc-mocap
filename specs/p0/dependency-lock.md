@@ -56,7 +56,7 @@ workspaceに宣言され、少なくとも1つのcrateが直接参照する外�
 | thiserror | 2.0.21 | MIT OR Apache-2.0 | エラー型、通信なし |
 | tokio | 1.53.2 | MIT | 非同期runtime/ローカルsocket。実通信先はcallerが制限 |
 | tokio-tungstenite | 0.30.0 | MIT | mistlibのloopbackシグナリングrelay統合試験。ライブラリ自体にLAN制限を期待しない |
-| mistlib-native | 0.6.4 / rev `0f5fd9e18a6a154fa8b826fd9a8c2fed8d8980a8` | MPL-2.0 | Nostr公開シグナリングとWebRTC。空ICE・E2E linkを適用、上流経路/保存制御の制約あり |
+| mistlib-native | 0.8.0-beta.6 / rev `fdf974c4898eba069327ea3bbf28a63972477ecf` | MPL-2.0 | Nostr公開シグナリングとWebRTC。ICE+QUICは無効。同revのquinn-proto・webrtc-dtls・webrtc-ice・webrtc-sctpパッチを適用。空ICE・E2E linkを適用、上流経路/保存制御の制約あり |
 | tower-http | 0.7.1 | MIT | ローカル静的配信・HTTPヘッダー、外部取得なし |
 | tracing | 0.1.44 | MIT | ローカルログ。payload・座標・画像・秘密を出力しない |
 | tracing-subscriber | 0.3.23 | MIT | ローカルログ購読。upload機能を構成しない |
@@ -105,7 +105,7 @@ LANサーバー撤去によりworkspaceの `axum-server`・`rustls`・`rcgen` �
 |---|---|---|---|
 | @bufbuild/protobuf | 2.16.0 | (Apache-2.0 AND BSD-3-Clause) | runtime、protobuf codec。外部取得不要 |
 | @mediapipe/tasks-vision | 1.1.0 | Apache-2.0 | runtime、端末内推論。WASM・modelは同一オリジン。性能統計POST（60秒周期）を含むためビルド時除去・CSP・要求ガードを適用、通信実測未実施 |
-| @tik-choco/mistlib | 0.6.4 | MPL-2.0 | runtime、NostrシグナリングとWebRTC。固定同一オリジンWASM、空ICEを読み戻して検査 |
+| @tik-choco/mistlib | 0.8.0-beta.6 | MPL-2.0 | runtime、NostrシグナリングとWebRTC。固定同一オリジンWASM、空ICEを読み戻して検査 |
 | @bufbuild/buf | 1.73.0 | Apache-2.0 | dev、ローカルproto生成。外部registry/plugin取得を必要とする構成を用いない |
 | @bufbuild/protoc-gen-es | 2.16.0 | Apache-2.0 | dev、ローカルTypeScript型生成 |
 | typescript | 7.0.2 | Apache-2.0 | dev、型検査 |

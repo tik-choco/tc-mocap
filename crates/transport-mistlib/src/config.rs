@@ -147,6 +147,9 @@ impl MistlibConfig {
             "webrtcConnectionTimeoutMs": 15000,
             "webrtcDeferConnectionWatchdogUntilNegotiated": true,
             "webrtcBufferEarlyIceCandidates": true,
+            // Device links are WebRTC only; never negotiate the native ICE+QUIC link.
+            "webrtcIceQuic": false,
+            "webrtcSctpCongestion": "reno",
             "maxConnectionCount": self.max_connection_count,
             "connectionBalancerIntervalSeconds": 2.0_f32,
             "expireSeconds": 10.0_f32,
@@ -253,6 +256,7 @@ mod tests {
         let effective: Value = serde_json::from_str(&upstream.to_json_string()).unwrap();
         verify_effective_config(&intended, &effective).unwrap();
         assert_eq!(effective["signaling"]["mode"], "nostr_auto");
+        assert_eq!(effective["webrtcIceQuic"], false);
         assert_eq!(intended["signaling"]["nostr"]["inviteSalt"], "tc-mocap-v2");
         assert_eq!(
             intended["signaling"]["nostr"]["inviteCode"]

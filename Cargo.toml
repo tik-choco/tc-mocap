@@ -94,12 +94,16 @@ approx = "0.5"
 ring = "0.17"
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 windows-core = "0.62"
-# mistlib v0.7.3-beta.6 adds localhost-first Nostr signaling.
-mistlib-native = { git = "https://github.com/tik-choco-lab/mistlib", rev = "1ec92952ca7b674ef78fd3241bb151017876e747" }
+# mistlib v0.8.0-beta.6, matching the PWA. Uses localhost-first Nostr signaling.
+mistlib-native = { git = "https://github.com/tik-choco-lab/mistlib", rev = "fdf974c4898eba069327ea3bbf28a63972477ecf" }
 
 [patch.crates-io]
-# Cargo only applies patches from the root workspace. Use mistlib's SCTP patch.
-webrtc-sctp = { git = "https://github.com/tik-choco-lab/mistlib", rev = "1ec92952ca7b674ef78fd3241bb151017876e747" }
+# Cargo only applies patches from the root workspace. Mirror mistlib's patch list.
+# quinn must stay at 0.11.11 in Cargo.lock; newer releases reject the patched quinn-proto.
+quinn-proto = { git = "https://github.com/tik-choco-lab/mistlib", rev = "fdf974c4898eba069327ea3bbf28a63972477ecf" }
+webrtc-dtls = { git = "https://github.com/tik-choco-lab/mistlib", rev = "fdf974c4898eba069327ea3bbf28a63972477ecf" }
+webrtc-ice = { git = "https://github.com/tik-choco-lab/mistlib", rev = "fdf974c4898eba069327ea3bbf28a63972477ecf" }
+webrtc-sctp = { git = "https://github.com/tik-choco-lab/mistlib", rev = "fdf974c4898eba069327ea3bbf28a63972477ecf" }
 
 [profile.release]
 debug = 1
