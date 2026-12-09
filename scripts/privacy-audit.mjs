@@ -61,6 +61,8 @@ const rules = [
 ];
 
 const problems = [];
+// User-clicked download link on the static desktop setup page (never fetched by the app).
+const RELEASES_URL = 'https://github.com/tik-choco/tc-mocap/releases';
 // The pinned vendor wasm contains unused default STUN and legacy signaling strings.
 // Exception is ONLY this exact package binary, never application code or other assets.
 // Runtime tests and the source check below require iceServers: [] + get_config verification.
@@ -101,9 +103,10 @@ for (const f of files) {
         // VRM 1.0 default license identifier string inside the vendored three-vrm bundle (never fetched).
         const vrmInert = f === 'apps/desktop/ui/vendor/vrm-runtime.js' && m[0] === 'https://vrm.dev/licenses/1.0/';
         const staticHost = f === 'apps/desktop/src/config.rs' && m[0] === 'https://tik-choco.github.io/tc-mocap/';
+        const releases = f === 'apps/mobile-web/public/desktop-setup.html' && m[0] === RELEASES_URL;
         const usbArtifact = f === 'models/artifacts.json' && USB_ARTIFACT_URLS.has(m[0]);
         if ((f === 'models/artifacts.json' && !usbArtifact) ||
-            (!signaling && !modelBuild && !staticHost && !vrmInert && !usbArtifact && !CODE_URL_OK.some((ok) => ok.test(m[0])))) {
+            (!signaling && !modelBuild && !staticHost && !releases && !vrmInert && !usbArtifact && !CODE_URL_OK.some((ok) => ok.test(m[0])))) {
           problems.push(`${f}:${i + 1}: external URL in code: ${m[0]}`);
         }
       }
@@ -168,7 +171,8 @@ if (existsSync(dist)) {
       const inertVision = /[/\\]wasm[/\\]vision_[a-z_]+\.js$/.test(p) && VISION_INERT_URLS.has(url);
       const loopbackCsp = p === join(dist, 'index.html') &&
         LOOPBACK_CSP_SOURCES.has(url.replace(/;$/, ''));
-      if (url !== 'https://data.tik-choco.com' && url !== 'https://data.tik-choco.com/server/relays.json' && !inertVision && !loopbackCsp) {
+      const releases = p === join(dist, 'desktop-setup.html') && url === RELEASES_URL;
+      if (!releases && url !== 'https://data.tik-choco.com' && url !== 'https://data.tik-choco.com/server/relays.json' && !inertVision && !loopbackCsp) {
         problems.push(`dist ${rel}: unreviewed external URL literal: ${url}`);
       }
     }

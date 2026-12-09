@@ -1,0 +1,109 @@
+# Desktop app (Windows x64) build and release.
+#
+# - Push to develop or manual run: test, build and smoke-test; the zip is a workflow artifact.
+# - Push of a v* tag: the same, then publish a GitHub Release with the zip.
+# The tag must match [workspace.package] version in Cargo.toml. A semver suffix such as
+# v0.2.0-beta.1 publishes a prerelease.
+name: Desktop release
+on:
+  push:
+    branches: [develop]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the version
+        run: |
+          version=$(sed -n '/^\[workspace\.package\]/,/^\[/s/^version = "\([^"]*\)".*/\1/p' Cargo.toml)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the Cargo.toml version $version"
+            exit 1
+          fi
+          echo "PACKAGE=tc-mocap-v$version-windows-x64" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+      - name: Install pinned Rust toolchain
+        run: |
+          toolchain=$(sed -n 's/^channel = "\([^"]*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$toolchain" --profile minimal --target "$TARGET"
+      - uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: cargo test --workspace --locked
+      - name: Build
+        env:
+          # Start without a separately installed Visual C++ runtime.
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build -p mocap-desktop -p mocap-steamvr-driver --release --locked --target "$TARGET"
+      - name: Package
+        # Model weights, ONNX Runtime and DirectML are never bundled (see models/README.md).
+        run: |
+          out="dist/$PACKAGE"
+          mkdir -p "$out"
+          cp "target/$TARGET/release/tc-mocap.exe" "target/$TARGET/release/driver_tc_mocap.dll" \
+            LICENSE README.md README.ja.md README.zh.md "$out/"
+          node scripts/third-party-licenses.mjs "$out/THIRD_PARTY_LICENSES.txt"
+          cd dist
+          7z a "$PACKAGE.zip" "$PACKAGE"
+          sha256sum "$PACKAGE.zip" > SHA256SUMS.txt
+      - name: Smoke-test the package
+        run: |
+          7z x "dist/$PACKAGE.zip" -o"$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke/$PACKAGE"
+          test -s driver_tc_mocap.dll
+          ./tc-mocap.exe --demo --no-open --no-download --data-dir ../data &
+          app=$!
+          trap 'kill "$app"' EXIT
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o ../index.html http://127.0.0.1:8787/
+          grep -q tc-mocap ../index.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tc-mocap-windows-x64
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: tc-mocap-windows-x64
+          path: dist
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          flags=()
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          **Windows 11 x64:** download the `windows-x64.zip` below, extract it and run `tc-mocap.exe`.
+          The setup page opens in your browser on the first run.
+
+          This app is experimental and real-hardware acceptance is unverified. The executable is not
+          code-signed, so Windows may show a SmartScreen warning. `SHA256SUMS.txt` has the checksum.
+          EOF
+          gh release create "$GITHUB_REF_NAME" ./*.zip SHA256SUMS.txt --verify-tag \
+            --title "tc-mocap $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" \
+            --generate-notes "${flags[@]}"

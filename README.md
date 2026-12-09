@@ -5,8 +5,21 @@
 ## Choose how to get started
 
 - **Browser sample.** [Try the motion sample in your browser](https://tik-choco.github.io/tc-mocap/). No camera, Rust installation, or repository checkout is needed.
+- **Windows app.** [Download the desktop app](#download-the-windows-app). No Rust installation or repository checkout is needed.
 - **Local demo.** Follow the [local demo steps](#run-the-local-demo) with a repository checkout and the Rust toolchain pinned in `rust-toolchain.toml`. Internet access is needed to fetch dependencies if they aren't cached. No camera, headset, or external receiver is needed.
 - **Real-camera tracking.** See [Getting started](#getting-started) for setup with a USB camera or phone and the pinned Rust toolchain. The initial target is Quest 3 with VRChat on Windows 11 x64. This setup is experimental and real-hardware acceptance is unverified.
+
+### Download the Windows app
+
+1. Download `tc-mocap-v<version>-windows-x64.zip` from [GitHub Releases](https://github.com/tik-choco/tc-mocap/releases) and extract the whole archive.
+2. Run `tc-mocap.exe`. The setup page opens in your browser on the first run. On later runs, open the
+   local URL printed after `Admin:` or start the app with `--open`. Keep the console window open while using the app.
+3. Continue with [adding a camera](#getting-started). To try it without a camera, run `.\tc-mocap.exe --demo --open`.
+
+The app targets Windows 11 x64. It is not code-signed, so Windows may show a SmartScreen warning;
+`SHA256SUMS.txt` on the release page has the checksum. USB camera models and runtimes are not in the
+archive; the app downloads them on first run ([terms](models/README.md)). They may also need the
+Microsoft Visual C++ Redistributable (x64).
 
 ### Run the local demo
 
@@ -197,6 +210,21 @@ node --test scripts/test
 node scripts/link-interop.mjs
 node scripts/privacy-audit.mjs
 ```
+
+## Releasing the desktop app
+
+[release.yml](.github/workflows/release.yml) tests and builds the Windows package on every push to
+`develop` and keeps the zip as a workflow artifact. To publish a release, set `version` under
+`[workspace.package]` in `Cargo.toml`, run `cargo update --workspace` to update `Cargo.lock`, merge
+to `main`, then push the matching tag:
+
+```sh
+git fetch origin
+git tag v0.1.0 origin/main
+git push origin v0.1.0
+```
+
+The workflow stops if the tag and version differ. A suffix such as `v0.2.0-beta.1` publishes a prerelease.
 
 ## Known limitations
 

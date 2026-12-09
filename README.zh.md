@@ -5,8 +5,18 @@
 ## 选择体验方式
 
 - **浏览器示例。** [在浏览器中试用动作示例](https://tik-choco.github.io/tc-mocap/)。无需摄像头、安装 Rust 或检出仓库。
+- **Windows 应用。** [下载桌面应用](#下载-windows-应用)。无需安装 Rust 或检出仓库。
 - **本地演示。** 检出仓库并安装 `rust-toolchain.toml` 指定的 Rust 工具链，然后[启动本地演示](#启动本地演示)。依赖未缓存时需要联网下载。无需摄像头、VR 头显或外部接收程序。
 - **实机摄像头追踪。** 使用 USB 摄像头或手机以及指定的 Rust 工具链，按[入门](#入门)中的步骤设置。初期目标是在 Windows 11 x64 上使用 Quest 3 游玩 VRChat。此方案仍处于实验阶段，尚未完成实机验收。
+
+### 下载 Windows 应用
+
+1. 从 [GitHub Releases](https://github.com/tik-choco/tc-mocap/releases) 下载 `tc-mocap-v<version>-windows-x64.zip`，并完整解压。
+2. 运行 `tc-mocap.exe`。首次运行时，设置页面会在浏览器中打开。之后请访问 `Admin:` 后显示的本地网址，或使用 `--open` 启动。使用期间请勿关闭控制台窗口。
+3. 继续[添加摄像头](#入门)。如需在没有摄像头的情况下试用，请运行 `.\tc-mocap.exe --demo --open`。
+
+应用面向 Windows 11 x64，未经代码签名，因此 Windows 可能显示 SmartScreen 警告。校验和见发布页面中的 `SHA256SUMS.txt`。
+压缩包不含 USB 摄像头所需的模型和运行时文件，应用会在首次运行时下载（[使用条款](models/README.md)）。可能还需要安装 Microsoft Visual C++ 可再发行程序包（x64）。
 
 ### 启动本地演示
 
